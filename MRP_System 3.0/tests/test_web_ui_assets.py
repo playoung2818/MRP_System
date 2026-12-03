@@ -80,8 +80,12 @@ class WebUIAssetsTests(unittest.TestCase):
         self.assertNotIn('Quick access', ui)
         self.assertNotIn('Sample data', ui)
         css = (WEB_ROOT / 'static' / 'home.css').read_text(encoding='utf-8')
-        self.assertNotIn('backdrop-filter', css)
-        self.assertNotIn('radial-gradient', css)
+        # Matte/frosted content area is user-requested; the sidebar must stay opaque white.
+        self.assertIn('--home-sidebar-paper: #ffffff;', css)
+        sidebar = css.split('.home-page .sidebar {', 1)[1].split('}', 1)[0]
+        self.assertIn('background: var(--home-sidebar-paper);', sidebar)
+        self.assertNotIn('backdrop-filter', sidebar)
+        self.assertIn('@supports not ((backdrop-filter', css)
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('Search with Snoopy', ui)
         self.assertIn('class="home-skip" href="#home-content"', ui)
