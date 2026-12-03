@@ -233,7 +233,7 @@ INDEX_TPL = """
       .topbar{ flex-direction:column; }
     }
   </style>
-  <link rel="stylesheet" href="/static/home.css?v=21">
+  <link rel="stylesheet" href="/static/home.css?v=23">
   <script src="/static/home-search.js" defer></script>
   <script src="/static/home-price.js?v=1" defer></script>
 </head>
