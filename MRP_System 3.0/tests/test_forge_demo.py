@@ -65,3 +65,15 @@ def test_self_hosted_font_has_license():
     assert 'fonts.googleapis.com' not in HTML + CSS
     assert (STATIC / 'fonts' / 'JetBrainsMono-Regular.woff2').is_file()
     assert (STATIC / 'fonts' / 'JetBrainsMono-OFL.txt').is_file()
+
+
+def test_live_homepage_offers_forge_view():
+    import runpy
+    template = runpy.run_path(str(STATIC.parent / 'ui.py'))['INDEX_TPL']
+    main = template.split('<main id="home-content"', 1)[1]
+    # The FORGE option is the first thing in the main area (top-right corner), not in the sidebar.
+    assert main.index('class="home-view-link" href="/static/forge-demo.html"') < main.index('class="topbar"')
+    assert 'forge-demo.html' not in template.split('<aside class="sidebar">', 1)[1].split('</aside>', 1)[0]
+    css = (STATIC / 'home.css').read_text(encoding='utf-8')
+    assert '.home-page .home-view-switch { display: flex; justify-content: flex-end;' in css
+    assert 'class="bar-exit" href="/"' in HTML

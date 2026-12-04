@@ -233,7 +233,7 @@ INDEX_TPL = """
       .topbar{ flex-direction:column; }
     }
   </style>
-  <link rel="stylesheet" href="/static/home.css?v=36">
+  <link rel="stylesheet" href="/static/home.css?v=38">
   <script src="/static/home-search.js?v=4" defer></script>
   <script src="/static/home-price.js?v=1" defer></script>
 </head>
@@ -253,6 +253,7 @@ INDEX_TPL = """
     </aside>
 
     <main id="home-content" class="main{% if so_num and rows %} home-order-view{% endif %}" tabindex="-1">
+      <div class="home-view-switch"><a class="home-view-link" href="/static/forge-demo.html"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 20.2 7.25v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8.5l3.5 2v3l-3.5 2-3.5-2v-3z"/></svg>FORGE view</a></div>
       <div class="topbar">
         <div class="greeting-wrap">
           <div><h1 id="time-greeting" class="hero-title">Howdy</h1></div>
