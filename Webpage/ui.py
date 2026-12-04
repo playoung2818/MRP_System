@@ -233,8 +233,8 @@ INDEX_TPL = """
       .topbar{ flex-direction:column; }
     }
   </style>
-  <link rel="stylesheet" href="/static/home.css?v=23">
-  <script src="/static/home-search.js" defer></script>
+  <link rel="stylesheet" href="/static/home.css?v=36">
+  <script src="/static/home-search.js?v=4" defer></script>
   <script src="/static/home-price.js?v=1" defer></script>
 </head>
 <body class="home-page">
@@ -246,9 +246,9 @@ INDEX_TPL = """
       </div>
       <nav class="nav-group" aria-label="Workspace">
         <div class="nav-label">Workspace</div>
-        <a class="nav-link" href="/quotation_lookup"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>Quotation Lookup</span></a>
-        <a class="nav-link" href="/item_info"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/></svg><span>Item Information</span></a>
-        <a class="nav-link" href="/purchase_orders"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1ZM9 8h6M9 12h6"/></svg><span>Purchase Orders</span></a>
+        <a class="nav-link" href="/quotation_lookup"><svg class="home-doodle" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="dp" d="M10 7.5 31 5.5l2.5 30.5-21 2z"/><path d="M15 13.5l12-1M15.5 18.5l8.5-.7M16 23.5l5.5-.4"/><circle class="dy" cx="31" cy="29" r="8"/><path d="M27.6 26.4c1-1.4 2.6-2 4.2-1.7"/><path class="dthick" d="M37 35l5.5 6"/></svg><span>Quotation Lookup</span></a>
+        <a class="nav-link" href="/item_info"><svg class="home-doodle" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path class="dy" d="M8 16l16-7 16 7-16 7z"/><path class="dp" d="M8 16v17l16 7V23z"/><path class="dt" d="M40 16v17l-16 7V23z"/><path class="dred" d="M16 12.5l16 7"/><path d="M12.5 29.5l5 2.2"/></svg><span>Item Information</span></a>
+        <a class="nav-link" href="/purchase_orders"><svg class="home-doodle" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="dt" x="10" y="8" width="28" height="34" rx="3"/><rect class="dp" x="14" y="13" width="20" height="25" rx="1"/><path class="dr" d="M19 5.5h10v6H19z"/><path d="M17 20l2 2 3.5-4M25 20.5h6M17 28l2 2 3.5-4M25 28.5h6M17 34.5h14"/></svg><span>Purchase Orders</span></a>
       </nav>
     </aside>
 
@@ -256,10 +256,10 @@ INDEX_TPL = """
       <div class="topbar">
         <div class="greeting-wrap">
           <div><h1 id="time-greeting" class="hero-title">Howdy</h1></div>
-          <div class="snoopy-search">
+          <div class="snoopy-search" data-companion data-state="idle">
+            <p id="snoopy-status" class="snoopy-status" aria-hidden="true">Ask me anything<svg class="snoopy-tail" viewBox="0 0 34 30" focusable="false"><path class="tail-fill" d="M1 -7V0C5 12 15 22 32 28 23 18 19 9 17 -3V-7Z"/><path class="tail-line" d="M1 0C5 12 15 22 32 28M17 -3C19 9 23 18 32 28"/></svg></p>
             <button id="snoopy-search-toggle" class="snoopy-button" type="button" aria-expanded="false" aria-controls="snoopy-search-bubble" aria-label="Ask Snoopy: search orders, items, or customers">
-              <img class="greeting-image" src="/static/snoopy-figure-transparent.png" alt="Snoopy dancing" width="110" height="138">
-              <span class="snoopy-hint">Search with Snoopy <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></span>
+              <span class="snoopy-stage"><img class="greeting-image" src="/static/snoopy-figure-transparent.png" alt="" width="110" height="138"></span>
             </button>
             <section id="snoopy-search-bubble" class="snoopy-bubble" aria-label="Search with Snoopy" hidden>
               <div class="snoopy-bubble-heading"><label for="global-search-input">What are we looking for?</label><button id="snoopy-search-close" type="button" aria-label="Close search"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -278,7 +278,7 @@ INDEX_TPL = """
 
       {% if not so_num and not customer_val %}
         <div class="home-section-heading">
-          <a class="home-planning" href="/planning">Open planning <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+          <a class="home-planning" href="/planning"><svg class="home-doodle" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="dp" x="7" y="11" width="34" height="30" rx="3"/><path class="dr" d="M7 14a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v5H7z"/><path d="M16 7v8M32 7v8"/><path class="dthick" d="M16 30l5.5 5L33 24"/></svg><span>Open planning</span> <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
         </div>
         <section class="card-lite panel-card" aria-labelledby="home-alerts-title">
           <h2 id="home-alerts-title" class="section-title">Needs attention</h2>
