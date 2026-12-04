@@ -1,0 +1,17 @@
+# FORGE terminal dashboard demo
+
+Standalone preview requested by the user ("Jarvis theme": an AI system built for manufacturing, clean, transparent light blue, terminal dashboard homepage). It does not replace `/`; the live homepage keeps the manga theme.
+
+- Files: `Webpage/static/forge-demo.html`, `forge-demo.css`, `forge-demo.js`; JetBrains Mono 400/500 self-hosted in `static/fonts/` with its OFL license. URL: `/static/forge-demo.html`.
+- Original identity: the AI is named "FORGE" (hexagon mark). No Marvel/JARVIS names, logos, or arc-reactor imagery.
+- Look: dark navy with two soft blue light pools (the decorative grid was removed after the detector flagged it and the user asked for "clean"); translucent light-blue glass panels with cyan corner brackets; mono type throughout because the brief asks for a terminal. Amber is used for attention items, green for clear.
+- Layout: Core (rings visual, greeting, real alert count, `>` query that GETs `/global_search?q=`), Attention queue, Modules (1 Open planning, 2 Quotation lookup, 3 Item information, 4 Purchase orders), Price probe, System log. Desktop is 3 columns, ≤1180px is 2, ≤760px is 1.
+- Data is read-only and real: the queue and snapshot timestamp are parsed from GET `/` (same approach as the Studio demo; links restricted to same origin), and the price probe calls the existing `/api/item_cost` + `/suggest`. The system log only records events that actually happened (fetch, counts, traces). No invented metrics.
+- Keyboard: `/` focuses the query, 1–4 open modules (ignored while typing or with modifier keys), Escape blurs inputs.
+- Motion: two slow ring rotations (paused when the tab is hidden; none under reduced motion) and log lines sliding in. Backdrop-filter has an `@supports` fallback.
+- Tests: `MRP_System 3.0/tests/test_forge_demo.py` (4). Verified at 1440/1024/375/320 against the temp preview server (sample alerts + mock price API): no overflow, no console errors, `/` focus works. Not run against the production server or database.
+
+## v2/v3: light mode, liquid glass (user request)
+
+Replaces the dark HUD look. Pale sky gradient (#f4f9fe→#e6f0fa) with three blurred ambient light fields (blue #9fd3ff, aqua #b9f0ec, lilac #d6d2ff) drifting over 38–52s (paused when hidden; static under reduced motion) so the glass has something to refract. Panels, the top capsule and the module rows are translucent white gradients with `blur(26px) saturate(185%)`, a specular radial sheen, and an inset rim highlight instead of a drawn border (the detector flagged 1px border + wide shadow). Radii: panels 28px, capsules full. Search fields are recessed (inset shadow, no lift) rather than floating cards. Primary actions use a #1f74d4→#0f4f9c gradient (white text passes AA). Text is #0f2740 / muted #4c6782; amber #9a5800 and green #0b7d55 are AA on light glass. The HUD corner brackets were removed; the core visual is now rings over a glass orb. The detector still reports "nested cards" for the two search forms, which is accepted because they're input fields. Verified at 1440/1024/375/320 (no overflow or console errors); 4 FORGE tests pass.
+- v4: higher text contrast (user request). Text #06162a, muted #2c4763, blue #0c4f9e, amber #7a4300, green #065c3e; glass body more opaque (78/52/60%); nav, log text, readout labels and chart axes use the full text colour; queue labels and greeting at weight 500; primary module path solid white. Muted text is about 8:1 and amber/green about 6.7:1 against the brightest ambient tint seen through the glass.

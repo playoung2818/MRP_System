@@ -160,8 +160,29 @@
 .snoopy-button { display: flex; flex-direction: column; align-items: center; min-width: 124px; padding: 4px 8px 8px; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
 .snoopy-button:hover, .snoopy-button[aria-expanded="true"] { color: #1e4d97; background: var(--home-glass); border-color: var(--home-glass-line); }
 .home-page .greeting-image { display: block; width: 96px; height: 116px; flex: 0 0 auto; object-fit: contain; }
-.snoopy-hint { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 0.6875rem; line-height: 1.5; font-weight: 600; white-space: nowrap; }
-.snoopy-hint .home-icon { width: 13px; height: 13px; flex-basis: 13px; }
+/* A quiet desk companion: finite reactions, never an idle animation loop. */
+.snoopy-search[data-companion] { width: 160px; }
+.snoopy-search[data-companion] .snoopy-button { width: 100%; }
+.snoopy-status { min-height: 36px; margin: 0 0 4px; color: var(--muted); font-size: 0.75rem; line-height: 18px; text-align: center; text-wrap: balance; }
+.snoopy-stage { position: relative; display: grid; place-items: center; isolation: isolate; }
+.snoopy-stage::before { content: ""; position: absolute; z-index: -1; bottom: 3px; width: 76px; height: 14px; border-radius: 50%; background: rgb(123 101 65 / 12%); }
+.snoopy-stage .greeting-image { transform-origin: 50% 90%; }
+.snoopy-search[data-state="sleepy"] .greeting-image { transform: rotate(10deg) translateY(3px); }
+.snoopy-search[data-state="hello"] .greeting-image { animation: snoopy-hello 480ms ease-out both; }
+.snoopy-search[data-state="listening"] .greeting-image { animation: snoopy-listen 280ms ease-out both; }
+@keyframes snoopy-hello {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-7deg); }
+  70% { transform: rotate(4deg); }
+}
+@keyframes snoopy-listen {
+  from { transform: rotate(0); }
+  to { transform: rotate(-6deg); }
+}
+.snoopy-search[data-suspended] .greeting-image { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .snoopy-stage .greeting-image { animation: none !important; transform: none !important; }
+}
 .snoopy-bubble[hidden] { display: none; }
 .snoopy-bubble { position: absolute; top: 12px; right: calc(100% + 20px); z-index: 1050; width: 400px; padding: 18px 20px 20px; color: var(--ink); background: var(--home-glass-strong); border: 1px solid var(--home-glass-line); border-radius: 12px; box-shadow: 0 12px 32px rgb(31 51 78 / 13%); -webkit-backdrop-filter: blur(20px) saturate(115%); backdrop-filter: blur(20px) saturate(115%); }
 .snoopy-bubble::before { content: ""; position: absolute; top: 35px; right: -8px; width: 14px; height: 14px; background: rgb(244 247 250); border-top: 1px solid var(--home-glass-line); border-right: 1px solid var(--home-glass-line); transform: rotate(45deg); }
@@ -214,10 +235,10 @@
   .home-page .greeting-wrap { gap: 12px; }
   .home-page .hero-title { font-size: 1.75rem; }
   .snoopy-search { position: static; }
+  .snoopy-search[data-companion] { width: 124px; }
+  .snoopy-status { font-size: 0.6875rem; }
   .snoopy-button { min-width: 108px; padding: 2px 4px 8px; }
   .home-page .greeting-image { width: 72px; height: 88px; }
-  .snoopy-hint { gap: 4px; font-size: 0.625rem; }
-  .snoopy-hint .home-icon { width: 12px; height: 12px; flex-basis: 12px; }
   .snoopy-bubble { left: 0; right: 0; top: calc(100% + 12px); width: auto; padding: 18px; }
   .home-search .search-input { font-size: 1rem; }
   .home-section-heading { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 20px; }
@@ -265,4 +286,207 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .home-page .card-lite { background: rgb(255 255 255 / 82%); }
   .snoopy-bubble { background: rgb(255 255 255 / 95%); }
+}
+
+/* ---------- Manga theme (homepage only) ----------
+   Soft black ink on warm paper, yellow and pink accents, heavy panel borders, an off-centre balloon and
+   hover-only screentone. Snoopy appears only through the existing image asset;
+   nothing here draws a character. */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("fonts/DelaGothicOne-subset.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+.home-page {
+  /* Palette sampled from the user's reference: warm paper, sunny yellow, petal pink. */
+  --mg-paper: #f2ede9;
+  --mg-ink: #292825;
+  --mg-ink-soft: #4a4843;
+  --mg-rule: #292825;
+  --mg-yellow: #fccc00;
+  --mg-pink: #f8d0d8;
+  --mg-pink-mid: #f2a7b9;
+  --mg-tan: #e0ce93;
+  --mg-red: #c2416b;
+  --mg-red-deep: #a3345a;
+  --mg-tone: radial-gradient(rgb(194 65 107 / 30%) 1px, transparent 1.3px) 0 0 / 5px 5px;
+  --mg-display: "Dela Gothic One", "Arial Black", "Hiragino Sans", sans-serif;
+  --ink: var(--mg-ink);
+  --muted: var(--mg-ink-soft);
+  --home-line: var(--mg-ink);
+  --home-blue: var(--mg-red);
+  --home-glass-divider: var(--mg-ink);
+  scrollbar-color: var(--mg-ink) var(--mg-paper);
+}
+.home-page ::selection { color: var(--mg-ink); background: var(--mg-yellow); }
+.home-page .shell { background: var(--mg-paper); }
+.home-page a:focus-visible, .home-page button:focus-visible { outline: 3px solid var(--mg-red); outline-offset: 3px; }
+
+/* Sidebar: a margin column ruled off with a heavy panel line. */
+.home-page .sidebar { border-right: 3px solid var(--mg-ink); }
+.home-page .brand-title { font-family: var(--mg-display); font-size: 1.25rem; font-weight: 400; letter-spacing: 0.01em; }
+.home-page .nav-label { color: var(--mg-ink); font-family: var(--mg-display); font-size: 0.75rem; letter-spacing: 0.12em; }
+.home-page .nav-link { color: var(--mg-ink); border: 2px solid transparent; border-radius: 0; font-size: 0.875rem; font-weight: 700; }
+.home-page .nav-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; border-color: var(--mg-ink); }
+.home-page .nav-link:active { background: var(--mg-pink); }
+
+/* Greeting: unboxed title lettering over a heavy rule. */
+.home-page .topbar { border-bottom: 3px solid var(--mg-ink); }
+.home-page .greeting-wrap { align-items: center; }
+.home-page .hero-title { font-family: var(--mg-display); font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.05; }
+
+/* Snoopy: an off-centre comic balloon, tilted, with a curved tail toward his head. */
+.home-page .snoopy-stage::before { background: rgb(41 40 37 / 12%); }
+.home-page .snoopy-search[data-companion] { padding-top: 48px; }
+.home-page .snoopy-status {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 56%;
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 11px 20px;
+  color: var(--mg-ink);
+  background: #fff;
+  border: 2px solid var(--mg-ink);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: rotate(-5deg);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+}
+.home-page .snoopy-tail { position: absolute; left: 64%; top: calc(100% - 1px); width: 34px; height: 30px; overflow: visible; }
+.home-page .snoopy-tail .tail-fill { fill: #fff; }
+.home-page .snoopy-tail .tail-line { fill: none; stroke: var(--mg-ink); stroke-width: 2; stroke-linecap: round; }
+.home-page .snoopy-button { color: var(--mg-ink); border-width: 2px; border-radius: 0; }
+.home-page .snoopy-button:hover,
+.home-page .snoopy-button[aria-expanded="true"] { color: var(--mg-ink); background: #fff8d6; border-color: var(--mg-ink); }
+
+/* Search balloon. */
+.home-page .snoopy-bubble {
+  background: #fff;
+  border: 3px solid var(--mg-ink);
+  border-radius: 28px;
+  box-shadow: 0 10px 24px rgb(41 40 37 / 16%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.home-page .snoopy-bubble::before { background: #fff; border-color: var(--mg-ink); border-width: 3px; }
+.home-page .snoopy-bubble-heading label { font-family: var(--mg-display); font-size: 1.25rem; font-weight: 400; line-height: 1.25; }
+.home-page .snoopy-bubble-heading button { color: var(--mg-ink); border-radius: 0; }
+.home-page .snoopy-bubble-heading button:hover { background: var(--mg-tone), #fff4f6; }
+.home-page .snoopy-bubble p { color: var(--mg-ink-soft); }
+.home-page .home-search { background: #fff; border: 2px solid var(--mg-ink); border-radius: 0; }
+.home-page .home-search .search-input { color: var(--mg-ink); caret-color: var(--mg-red); }
+.home-page .home-search .search-input::placeholder { color: var(--mg-ink-soft); }
+.home-page .home-search button,
+.home-page .price-form button { color: #fff; background: var(--mg-ink); border: 0; border-radius: 0; font-family: var(--mg-display); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.03em; }
+.home-page .home-search button:hover,
+.home-page .price-form button:hover { background: var(--mg-red); }
+.home-page .home-search .global-suggest { border: 2px solid var(--mg-ink); border-radius: 0; }
+
+/* Primary action: a slanted black block, red when pressed into. */
+.home-page .home-planning {
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 30px 10px 26px;
+  color: var(--mg-ink);
+  background: var(--mg-yellow);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  font-family: var(--mg-display);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  transition: background-color 150ms ease-out;
+}
+.home-page .home-planning:hover, .home-page .home-planning:active { color: var(--mg-ink); background: var(--mg-pink-mid); }
+.home-page .home-planning:focus-visible { clip-path: none; }
+
+/* Work panels: heavy square frames with a black chapter-title bar. */
+.home-page .card-lite {
+  background: #fff;
+  border: 3px solid var(--mg-ink);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.home-page .section-title {
+  padding: 12px 24px;
+  color: var(--mg-yellow);
+  background: var(--mg-ink);
+  border-bottom: 0;
+  font-family: var(--mg-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+.home-page .panel-list li { border-bottom: 1.5px solid var(--mg-ink); }
+.home-page .panel-list .home-alert-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; }
+.home-page .panel-list .home-alert-link:active { background: var(--mg-pink); }
+.home-page .home-alert-arrow { color: var(--mg-red); transition: transform 150ms ease-out; }
+.home-page .home-alert-link:hover .home-alert-arrow { transform: translateX(5px); }
+.home-page .price-form { gap: 0; }
+.home-page .price-form input { background: #fff; border: 2px solid var(--mg-ink); border-right: 0; border-radius: 0; }
+.home-page .price-form input:focus { background: #fff; border-color: var(--mg-ink); box-shadow: none; }
+.home-page .price-status { font-family: var(--mg-display); font-size: 1rem; font-weight: 400; }
+.home-page .price-chart .grid { stroke: rgb(41 40 37 / 22%); stroke-dasharray: 3 4; }
+.home-page .price-chart .line { stroke: var(--mg-ink); stroke-width: 2.5; }
+.home-page .price-chart .dot { fill: var(--mg-yellow); stroke: var(--mg-ink); stroke-width: 2; }
+.home-page .price-chart .dot:hover { fill: var(--mg-pink-mid); }
+.home-page .price-summary { border-top: 1.5px solid var(--mg-ink); }
+.home-page .price-summary strong { font-family: var(--mg-display); font-size: 1.375rem; font-weight: 400; }
+.home-page .home-refresh:hover { color: var(--mg-red-deep); }
+
+/* Original ink doodles for the main destinations, in the reference palette. */
+.home-page .home-doodle {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--mg-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.home-doodle .dp { fill: #fff; }
+.home-doodle .dy { fill: var(--mg-yellow); }
+.home-doodle .dt { fill: var(--mg-tan); }
+.home-doodle .dr { fill: var(--mg-pink-mid); }
+.home-doodle .dred { stroke: var(--mg-red); stroke-width: 3.2; }
+.home-doodle .dthick { stroke-width: 3.6; }
+.home-page .nav-link { padding-block: 6px; }
+.home-page .nav-link:hover .home-doodle { transform: rotate(-8deg) scale(1.08); }
+.home-page .home-planning .home-doodle { width: 30px; height: 30px; flex-basis: 30px; margin: -4px 0; }
+.home-page .home-planning:hover .home-doodle .dr { fill: var(--mg-yellow); }
+
+@media (max-width: 899px) {
+  .home-page .sidebar { border-right: 0; border-bottom: 3px solid var(--mg-ink); }
+}
+@media (max-width: 599px) {
+  .home-page .hero-title { font-size: 2.125rem; }
+  .home-page .snoopy-status { right: 30%; padding: 9px 16px; font-size: 0.75rem; }
+  .home-page .greeting-wrap { align-items: flex-end; }
+  .home-page .hero-title { padding-bottom: 12px; }
+  .home-page .snoopy-search[data-companion] { width: 136px; }
+  .home-page .section-title { padding: 10px 18px; font-size: 1.125rem; }
+  .home-page .nav-link .home-doodle { width: 30px; height: 30px; flex-basis: 30px; }
+  .home-page .home-planning > span { margin-right: auto; }
+}
+@media (max-width: 380px) {
+  .home-page .hero-title { font-size: 1.875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page .home-doodle, .home-page .home-alert-arrow { transition: none; transform: none !important; }
 }
