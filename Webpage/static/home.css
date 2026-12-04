@@ -397,7 +397,7 @@
   min-height: 52px;
   padding: 10px 30px 10px 26px;
   color: var(--mg-ink);
-  background: var(--mg-yellow);
+  background: #fff;
   border: 0;
   border-radius: 0;
   clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
@@ -489,4 +489,28 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home-page .home-doodle, .home-page .home-alert-arrow { transition: none; transform: none !important; }
+}
+
+/* Optional FORGE homepage view: a small ink-bordered button in the top-right corner. */
+.home-page .home-view-switch { display: flex; justify-content: flex-end; margin: -12px 0 8px; }
+.home-page .home-view-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: var(--mg-ink);
+  background: #fff;
+  border: 2px solid var(--mg-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-page .home-view-link .home-icon { width: 16px; height: 16px; flex-basis: 16px; }
+.home-page .home-view-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; }
+.home-page .home-view-link:active { background: var(--mg-pink); }
+@media (max-width: 599px) {
+  .home-page .home-view-switch { margin: -8px 0 4px; }
+  .home-page .home-view-link { min-height: 36px; padding: 6px 12px; font-size: 0.75rem; }
 }

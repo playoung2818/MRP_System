@@ -52,10 +52,13 @@ class WebUIAssetsTests(unittest.TestCase):
     def test_home_sidebar_has_three_main_modules(self):
         ui = runpy.run_path(str(WEB_ROOT / 'ui.py'))['INDEX_TPL']
         sidebar = ui.split('<aside class="sidebar">', 1)[1].split('</aside>', 1)[0]
-        links = re.findall(r'<a class="nav-link[^\"]*" href="([^\"]+)"', sidebar)
+        workspace = sidebar.split('aria-label="Workspace">', 1)[1].split('</nav>', 1)[0]
+        links = re.findall(r'<a class="nav-link[^\"]*" href="([^\"]+)"', workspace)
         self.assertEqual(links, [
             '/quotation_lookup', '/item_info', '/purchase_orders',
         ])
+        all_links = re.findall(r'<a class="nav-link[^\"]*" href="([^\"]+)"', sidebar)
+        self.assertEqual(all_links, links)
 
     def test_home_preserves_white_sidebar_snoopy_search_and_live_alerts(self):
         ui = runpy.run_path(str(WEB_ROOT / 'ui.py'))['INDEX_TPL']
