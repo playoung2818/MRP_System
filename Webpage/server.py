@@ -53,8 +53,29 @@ from mrp_system.runtime.constants import PLACEHOLDER_DATE
 from mrp_system.runtime.paths import PERIPHERAL_STATUS_FILE
 
 app = Flask(__name__)
-app.secret_key = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
-app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", MAX_CONTENT_LENGTH=2 * 1024 * 1024)
+def _stable_secret_key() -> str:
+    """Env key, else a local gitignored key file, so debug reloads/restarts keep sessions valid."""
+    if os.getenv("FLASK_SECRET_KEY"):
+        return os.environ["FLASK_SECRET_KEY"]
+    path = Path(__file__).resolve().parent / ".flask_secret_key"
+    try:
+        key = path.read_text(encoding="utf-8").strip()
+        if key:
+            return key
+    except FileNotFoundError:
+        pass
+    key = secrets.token_hex(32)
+    try:
+        path.write_text(key, encoding="utf-8")
+    except OSError:
+        pass
+    return key
+
+
+app.secret_key = _stable_secret_key()
+# Own cookie name: browsers share cookies across ports, and MES (:5001) also uses the
+# default "session" cookie, which overwrote ours and broke POD receiving CSRF checks.
+app.config.update(SESSION_COOKIE_NAME="nta_mrp_session", SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", MAX_CONTENT_LENGTH=2 * 1024 * 1024)
 app.register_blueprint(purchase_orders)
 
 # =========================

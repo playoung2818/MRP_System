@@ -13,7 +13,7 @@ import re
 import secrets
 from zipfile import ZipFile, BadZipFile
 
-from flask import abort, current_app, render_template_string, request, session
+from flask import current_app, render_template_string, request, session
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from openpyxl import load_workbook
 from sqlalchemy import MetaData, Table, select, text, func
@@ -22,6 +22,7 @@ from werkzeug.exceptions import RequestEntityTooLarge, HTTPException
 
 from mrp_system.normalize.mrp_normalize import normalize_item
 from mrp_system.runtime.db_config import get_engine
+from mrp_system.workspace_nav import workspace_nav
 
 HEADERS = {'Date':'entry_date', 'Inv#':'invoice_number', 'Box #':'box_number',
            'POD#':'pod_number', 'Part#':'part_number', 'SN#':'serial_number', 'QTY':'quantity'}
@@ -293,11 +294,18 @@ def register_receiving_routes(bp):
         engine, status = get_engine(), 200
         signer = URLSafeTimedSerializer(current_app.secret_key,salt='pod-receiving-v1')
         try:
-            if request.method == 'POST' and not secrets.compare_digest(request.form.get('csrf_token',''),csrf):
-                abort(400)
+            # A lost/replaced session (another app on this host, server restart) must not
+            # discard typed entries: re-render them with a fresh token, do nothing else.
+            stale = request.method == 'POST' and not secrets.compare_digest(request.form.get('csrf_token',''),csrf)
             if request.method == 'POST' and request.form.get('action') == 'manual':
                 context['manual'] = [dict(part_number=p,serial_number=s,quantity=q) for p,s,q in zip(
                     request.form.getlist('part_number'),request.form.getlist('serial_number'),request.form.getlist('quantity'))]
+            if stale:
+                status = 400
+                context['error'] = ('Your session expired or was reset, so nothing was previewed or saved. '
+                                    'Your entries are kept below; check them and press Preview again.'
+                                    if request.form.get('action') == 'manual' else
+                                    'Your session expired or was reset. Nothing saved; preview again.')
             with engine.connect() as conn:
                 source, parts, source_hash = source_context(conn,pod)
                 context.update(rows=source,parts=sorted(set(parts.values()),key=str.casefold),
@@ -310,7 +318,7 @@ def register_receiving_routes(bp):
                     WHERE UPPER(BTRIM(pod_number)) IN (:pod,:digits,:compact)
                     ORDER BY entry_date DESC,id DESC LIMIT 500'''),
                     {'pod':pod,'digits':pod[4:],'compact':pod.replace('-','')}).mappings())
-                if request.method == 'POST' and request.form.get('action') != 'confirm':
+                if request.method == 'POST' and not stale and request.form.get('action') != 'confirm':
                     if request.form.get('action') == 'upload':
                         if not context['allow_upload']:
                             raise ValueError('Workbook upload is available only for Neousys Technology Incorp. PODs. Use manual receiving.')
@@ -333,7 +341,7 @@ def register_receiving_routes(bp):
                         context['token'] = signer.dumps(dict(version=1,csrf=csrf,pod=pod,source=source_hash,review=signed,
                                                             entry_method=request.form.get('action'),warnings=context['warnings']))
                     else:context['message']='Everything already matches. Nothing saved.'
-            if request.method == 'POST' and request.form.get('action') == 'confirm':
+            if request.method == 'POST' and not stale and request.form.get('action') == 'confirm':
                 try:payload = signer.loads(request.form.get('preview_token',''),max_age=1800)
                 except BadSignature as exc:raise ValueError('Preview expired or invalid. Preview again.') from exc
                 if payload.get('version') != 1 or payload.get('pod') != pod or payload.get('csrf') != csrf:
@@ -367,9 +375,10 @@ def register_receiving_routes(bp):
 TEMPLATE = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ pod }} · Purchase receiving</title><link rel="icon" href="/static/robot.svg" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="/static/workspace.css?v=2" rel="stylesheet"><style>
+<link href="/static/cobalt.css?v=2" rel="stylesheet">
+<link href="/static/workspace.css?v=4" rel="stylesheet"><style>
 .receipt-serial-line{display:grid;grid-template-columns:24px minmax(160px,1fr);gap:6px;margin-bottom:6px;align-items:center}.receipt-serial-line.has-batch{grid-template-columns:24px minmax(160px,1fr) minmax(140px,1fr)}.receipt-serial-line[hidden],.receipt-serial-panel[hidden],.receipt-serial-line [hidden]{display:none}.receipt-serial-panel{min-width:230px;max-height:440px;overflow:auto;padding:2px}.receipt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.receipt-table{min-width:750px}.receipt-table>tbody>tr>td{vertical-align:top!important}.receipt-table textarea{min-width:200px}.receipt-table select{min-width:220px}.receipt-table input{min-width:100px}.receipt-card{margin-bottom:18px}.receipt-summary{padding:12px;background:#f5f8fc}.receipt-history{max-height:380px;overflow:auto}@media(max-width:650px){.receipt-grid{grid-template-columns:1fr}}
-</style></head><body class="workspace-page"><header class="workspace-nav"><div class="workspace-nav-inner"><a class="workspace-brand" href="/">NTA MRP</a><a class="workspace-home" href="/purchase_orders">Purchase Orders</a></div></header>
+</style></head><body class="workspace-page">''' + workspace_nav('purchase_orders') + '''
 <main class="workspace-main"><div class="workspace-breadcrumb"><a href="/purchase_orders">Purchase Orders</a><span>/</span><span>{{ pod }}</span></div>
 <header class="workspace-header"><div><h1 class="workspace-title">{{ pod }}</h1><p class="workspace-description">Receive parts, review serials, and append receipts without replacing history.</p></div></header>
 <form class="workspace-search d-flex gap-2" action="/purchase_orders" method="get"><label class="visually-hidden" for="pod-search">Search POD#</label><input class="form-control" id="pod-search" name="pod_num" type="search" placeholder="Search POD#" autocomplete="off"><button class="btn btn-outline-primary">Search</button></form>

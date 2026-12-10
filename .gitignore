@@ -22,3 +22,6 @@ pycache/
 # Runtime logs
 *.log
 
+
+# Local Flask session signing key (port 5002)
+/Webpage/.flask_secret_key

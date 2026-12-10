@@ -90,3 +90,19 @@
   layout. Its submit event was prevented; no live POST or receipt insertion.
 - No real receiving data, database tables, or inventory quantities were changed
   during implementation/verification. Screenshots remain outside Git in Temp.
+
+## Session/CSRF loss fix ("Bad Request" on Preview, entries lost)
+
+- Cause: port 5002 used Flask's default `session` cookie; browsers share cookies
+  across ports, and MES (:5001) also uses `session`, so it overwrote 5002's
+  cookie. Also 5002 ran the debug reloader with a random per-process secret key,
+  so every reload invalidated sessions. Either one made the receiving CSRF check
+  fail → bare `abort(400)` page, and the typed entries were lost.
+- Fix: `Webpage/server.py` sets `SESSION_COOKIE_NAME="nta_mrp_session"` (same
+  approach as Receiving Log APP's `nta_warehouse_session`) and uses
+  `FLASK_SECRET_KEY` or a gitignored `Webpage/.flask_secret_key` that is persisted.
+  A CSRF mismatch now re-renders the page (HTTP 400) with a fresh token, an
+  error, and the posted manual entries preserved; no preview/confirm runs.
+- Test: `test_lost_session_keeps_manual_entries_without_preview`. Receiving tests
+  pass; the 2 test_web_ui_assets failures were already there before this change.
+- The first restart after deploying this logs users out once (new cookie name).

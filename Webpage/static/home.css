@@ -288,57 +288,51 @@
   .snoopy-bubble { background: rgb(255 255 255 / 95%); }
 }
 
-/* ---------- Manga theme (homepage only) ----------
-   Soft black ink on warm paper, yellow and pink accents, heavy panel borders, an off-centre balloon and
-   hover-only screentone. Snoopy appears only through the existing image asset;
+/* ---------- Cobalt theme (homepage only) ----------
+   After Hallmark's Cobalt theme (usehallmark.com/themes/cobalt): cool near-white paper, graphite ink,
+   one cobalt accent, hairline rules, keycap buttons with a real bottom edge, and panels with one
+   character cell cut off two opposite corners. Snoopy appears only through the existing image asset;
    nothing here draws a character. */
-@font-face {
-  font-family: "Dela Gothic One";
-  src: url("fonts/DelaGothicOne-subset.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* Fonts and --cb-* tokens live in cobalt.css (shared with the workspace sub pages). */
 .home-page {
-  /* Palette sampled from the user's reference: warm paper, sunny yellow, petal pink. */
-  --mg-paper: #f2ede9;
-  --mg-ink: #292825;
-  --mg-ink-soft: #4a4843;
-  --mg-rule: #292825;
-  --mg-yellow: #fccc00;
-  --mg-pink: #f8d0d8;
-  --mg-pink-mid: #f2a7b9;
-  --mg-tan: #e0ce93;
-  --mg-red: #c2416b;
-  --mg-red-deep: #a3345a;
-  --mg-tone: radial-gradient(rgb(194 65 107 / 30%) 1px, transparent 1.3px) 0 0 / 5px 5px;
-  --mg-display: "Dela Gothic One", "Arial Black", "Hiragino Sans", sans-serif;
-  --ink: var(--mg-ink);
-  --muted: var(--mg-ink-soft);
-  --home-line: var(--mg-ink);
-  --home-blue: var(--mg-red);
-  --home-glass-divider: var(--mg-ink);
-  scrollbar-color: var(--mg-ink) var(--mg-paper);
+  --ink: var(--cb-ink);
+  --muted: var(--cb-muted);
+  --home-line: var(--cb-rule);
+  --home-blue: var(--cb-accent);
+  --home-blue-hover: var(--cb-accent-hover);
+  --home-glass-divider: var(--cb-rule);
+  color: var(--cb-ink);
+  background: var(--cb-paper);
+  font-family: var(--cb-body);
+  scrollbar-color: var(--cb-rule-2) var(--cb-paper);
 }
-.home-page ::selection { color: var(--mg-ink); background: var(--mg-yellow); }
-.home-page .shell { background: var(--mg-paper); }
-.home-page a:focus-visible, .home-page button:focus-visible { outline: 3px solid var(--mg-red); outline-offset: 3px; }
+.home-page ::selection { color: var(--cb-ink); background: var(--cb-glyph-1); }
+.home-page .shell { background: var(--cb-paper); }
+.home-page a:focus-visible, .home-page button:focus-visible { outline: 2px solid var(--cb-accent); outline-offset: 3px; }
 
-/* Sidebar: a margin column ruled off with a heavy panel line. */
-.home-page .sidebar { border-right: 3px solid var(--mg-ink); }
-.home-page .brand-title { font-family: var(--mg-display); font-size: 1.25rem; font-weight: 400; letter-spacing: 0.01em; }
-.home-page .nav-label { color: var(--mg-ink); font-family: var(--mg-display); font-size: 0.75rem; letter-spacing: 0.12em; }
-.home-page .nav-link { color: var(--mg-ink); border: 2px solid transparent; border-radius: 0; font-size: 0.875rem; font-weight: 700; }
-.home-page .nav-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; border-color: var(--mg-ink); }
-.home-page .nav-link:active { background: var(--mg-pink); }
+/* The cut: one cell off two opposite corners, rounded elsewhere where corner-shape is unsupported. */
+.home-page .card-lite, .home-page .snoopy-bubble { border-radius: 8px; }
+.home-page .home-search, .home-page .price-form input, .home-page .home-search .global-suggest { border-radius: 6px; }
+@supports (corner-shape: bevel) {
+  .home-page .card-lite, .home-page .snoopy-bubble { border-radius: var(--cb-cut-l) 4px var(--cb-cut-l) 4px; corner-shape: bevel round bevel round; }
+  .home-page .home-search, .home-page .price-form input, .home-page .home-search .global-suggest { border-radius: var(--cb-cut) 3px var(--cb-cut) 3px; corner-shape: bevel round bevel round; }
+}
 
-/* Greeting: unboxed title lettering over a heavy rule. */
-.home-page .topbar { border-bottom: 3px solid var(--mg-ink); }
+/* Sidebar: white, ruled off with a hairline. */
+.home-page .sidebar { border-right: 1px solid var(--cb-rule); }
+.home-page .brand-title { font-family: var(--cb-display); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; }
+.home-page .nav-label { color: var(--cb-muted); font-family: var(--cb-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; }
+.home-page .nav-link { color: var(--cb-ink-2); border-radius: 6px; font-family: var(--cb-display); font-size: 0.9375rem; font-weight: 500; padding-block: 6px; }
+.home-page .nav-link:hover { color: var(--cb-ink); background: var(--cb-paper-2); }
+.home-page .nav-link:active { background: var(--cb-paper-3); }
+
+/* Greeting. */
+.home-page .topbar { border-bottom: 1px solid var(--cb-rule); }
 .home-page .greeting-wrap { align-items: center; }
-.home-page .hero-title { font-family: var(--mg-display); font-size: clamp(2.5rem, 5vw, 4.25rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.05; }
+.home-page .hero-title { font-family: var(--cb-display); font-size: clamp(2.5rem, 4vw + 0.5rem, 3.75rem); font-weight: 600; letter-spacing: -0.028em; line-height: 1.05; }
 
-/* Snoopy: an off-centre comic balloon, tilted, with a curved tail toward his head. */
-.home-page .snoopy-stage::before { background: rgb(41 40 37 / 12%); }
+/* Snoopy: a quiet balloon on a hairline. */
+.home-page .snoopy-stage::before { background: oklch(21% 0.028 262 / 0.1); }
 .home-page .snoopy-search[data-companion] { padding-top: 48px; }
 .home-page .snoopy-status {
   position: absolute;
@@ -348,139 +342,152 @@
   display: block;
   min-height: 0;
   margin: 0;
-  padding: 11px 20px;
-  color: var(--mg-ink);
-  background: #fff;
-  border: 2px solid var(--mg-ink);
+  padding: 10px 18px;
+  color: var(--cb-ink);
+  background: var(--cb-key-face);
+  border: 1px solid var(--cb-rule-2);
   border-radius: 50%;
+  box-shadow: var(--cb-shadow-card);
+  font-family: var(--cb-display);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  transform: rotate(-5deg);
+  transform: rotate(-4deg);
   transform-origin: 100% 100%;
   pointer-events: none;
 }
 .home-page .snoopy-tail { position: absolute; left: 64%; top: calc(100% - 1px); width: 34px; height: 30px; overflow: visible; }
-.home-page .snoopy-tail .tail-fill { fill: #fff; }
-.home-page .snoopy-tail .tail-line { fill: none; stroke: var(--mg-ink); stroke-width: 2; stroke-linecap: round; }
-.home-page .snoopy-button { color: var(--mg-ink); border-width: 2px; border-radius: 0; }
+.home-page .snoopy-tail .tail-fill { fill: var(--cb-key-face); }
+.home-page .snoopy-tail .tail-line { fill: none; stroke: var(--cb-rule-2); stroke-width: 1; stroke-linecap: round; }
+.home-page .snoopy-button { color: var(--cb-ink-2); border-radius: 8px; }
 .home-page .snoopy-button:hover,
-.home-page .snoopy-button[aria-expanded="true"] { color: var(--mg-ink); background: #fff8d6; border-color: var(--mg-ink); }
+.home-page .snoopy-button[aria-expanded="true"] { color: var(--cb-ink); background: var(--cb-accent-wash); border-color: var(--cb-glyph-2); }
 
-/* Search balloon. */
+/* Search panel. */
 .home-page .snoopy-bubble {
-  background: #fff;
-  border: 3px solid var(--mg-ink);
-  border-radius: 28px;
-  box-shadow: 0 10px 24px rgb(41 40 37 / 16%);
+  background: var(--cb-paper);
+  border: 1px solid var(--cb-rule-2);
+  box-shadow: var(--cb-shadow-panel);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.home-page .snoopy-bubble::before { background: #fff; border-color: var(--mg-ink); border-width: 3px; }
-.home-page .snoopy-bubble-heading label { font-family: var(--mg-display); font-size: 1.25rem; font-weight: 400; line-height: 1.25; }
-.home-page .snoopy-bubble-heading button { color: var(--mg-ink); border-radius: 0; }
-.home-page .snoopy-bubble-heading button:hover { background: var(--mg-tone), #fff4f6; }
-.home-page .snoopy-bubble p { color: var(--mg-ink-soft); }
-.home-page .home-search { background: #fff; border: 2px solid var(--mg-ink); border-radius: 0; }
-.home-page .home-search .search-input { color: var(--mg-ink); caret-color: var(--mg-red); }
-.home-page .home-search .search-input::placeholder { color: var(--mg-ink-soft); }
+.home-page .snoopy-bubble::before { background: var(--cb-paper); border-color: var(--cb-rule-2); }
+.home-page .snoopy-bubble-heading label { font-family: var(--cb-display); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.home-page .snoopy-bubble-heading button { color: var(--cb-muted); border-radius: 6px; }
+.home-page .snoopy-bubble-heading button:hover { color: var(--cb-ink); background: var(--cb-paper-2); }
+.home-page .snoopy-bubble p { color: var(--cb-muted); }
+.home-page .home-search { background: var(--cb-paper-2); border: 1px solid var(--cb-rule-2); transition: border-color 220ms var(--cb-ease), background-color 220ms var(--cb-ease); }
+.home-page .home-search:hover { border-color: var(--cb-accent); background: var(--cb-paper); }
+.home-page .home-search:focus-within { background: var(--cb-paper); outline: 2px solid var(--cb-accent); outline-offset: 2px; }
+.home-page .home-search .search-input { color: var(--cb-ink); caret-color: var(--cb-accent); }
+.home-page .home-search .search-input::placeholder { color: var(--cb-muted); }
+.home-page .home-search .global-suggest { border: 1px solid var(--cb-rule-2); box-shadow: var(--cb-shadow-panel); }
+
+/* Keys: every button is a keycap with a bottom edge; lifts on hover, travels its depth when pressed. */
 .home-page .home-search button,
-.home-page .price-form button { color: #fff; background: var(--mg-ink); border: 0; border-radius: 0; font-family: var(--mg-display); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0.03em; }
-.home-page .home-search button:hover,
-.home-page .price-form button:hover { background: var(--mg-red); }
-.home-page .home-search .global-suggest { border: 2px solid var(--mg-ink); border-radius: 0; }
-
-/* Primary action: a slanted black block, red when pressed into. */
+.home-page .price-form button,
 .home-page .home-planning {
-  gap: 12px;
-  min-height: 52px;
-  padding: 10px 30px 10px 26px;
-  color: var(--mg-ink);
-  background: #fff;
-  border: 0;
-  border-radius: 0;
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  font-family: var(--mg-display);
-  font-size: 1.0625rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  transition: background-color 150ms ease-out;
+  --lift: 3px;
+  margin-bottom: var(--lift);
+  color: var(--cb-ink);
+  background: var(--cb-key-face);
+  border: 1px solid var(--cb-rule-2);
+  border-radius: 6px;
+  box-shadow: var(--cb-shadow-key);
+  font-family: var(--cb-display);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: transform 120ms var(--cb-ease), box-shadow 120ms var(--cb-ease), background-color 220ms var(--cb-ease);
 }
-.home-page .home-planning:hover, .home-page .home-planning:active { color: var(--mg-ink); background: var(--mg-pink-mid); }
-.home-page .home-planning:focus-visible { clip-path: none; }
+.home-page .home-search button:hover,
+.home-page .price-form button:hover { color: var(--cb-ink); background: var(--cb-key-face); transform: translateY(-1px); box-shadow: var(--cb-shadow-key-hover); }
+.home-page .home-search button:active,
+.home-page .price-form button:active { transform: translateY(var(--lift)); box-shadow: var(--cb-shadow-key-press); }
+/* Primary keys: cobalt face, deep cobalt edge. */
+.home-page .home-search button,
+.home-page .home-planning { color: var(--cb-accent-ink); background: var(--cb-accent); border-color: var(--cb-accent-edge); box-shadow: var(--cb-shadow-accent); }
+.home-page .home-search button:hover,
+.home-page .home-planning:hover { color: var(--cb-accent-ink); background: var(--cb-accent-hover); border-color: var(--cb-accent-edge); transform: translateY(-1px); box-shadow: var(--cb-shadow-accent-hover); }
+.home-page .home-search button:active,
+.home-page .home-planning:active { background: var(--cb-accent-hover); transform: translateY(var(--lift)); box-shadow: var(--cb-shadow-accent-press); }
+.home-page .home-search button { min-height: 36px; margin-bottom: 0; }
+.home-page .home-planning { gap: 12px; min-height: 48px; padding: 0 24px 0 18px; font-size: 1rem; }
 
-/* Work panels: heavy square frames with a black chapter-title bar. */
+/* Work panels: hairline frames, cut corners. */
 .home-page .card-lite {
-  background: #fff;
-  border: 3px solid var(--mg-ink);
-  border-radius: 0;
-  box-shadow: none;
+  background: var(--cb-key-face);
+  border: 1px solid var(--cb-rule-2);
+  box-shadow: var(--cb-shadow-card);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .home-page .section-title {
-  padding: 12px 24px;
-  color: var(--mg-yellow);
-  background: var(--mg-ink);
-  border-bottom: 0;
-  font-family: var(--mg-display);
-  font-size: 1.25rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  color: var(--cb-ink);
+  background: var(--cb-paper-2);
+  border-bottom: 1px solid var(--cb-rule);
+  font-family: var(--cb-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
-.home-page .panel-list li { border-bottom: 1.5px solid var(--mg-ink); }
-.home-page .panel-list .home-alert-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; }
-.home-page .panel-list .home-alert-link:active { background: var(--mg-pink); }
-.home-page .home-alert-arrow { color: var(--mg-red); transition: transform 150ms ease-out; }
-.home-page .home-alert-link:hover .home-alert-arrow { transform: translateX(5px); }
-.home-page .price-form { gap: 0; }
-.home-page .price-form input { background: #fff; border: 2px solid var(--mg-ink); border-right: 0; border-radius: 0; }
-.home-page .price-form input:focus { background: #fff; border-color: var(--mg-ink); box-shadow: none; }
-.home-page .price-status { font-family: var(--mg-display); font-size: 1rem; font-weight: 400; }
-.home-page .price-chart .grid { stroke: rgb(41 40 37 / 22%); stroke-dasharray: 3 4; }
-.home-page .price-chart .line { stroke: var(--mg-ink); stroke-width: 2.5; }
-.home-page .price-chart .dot { fill: var(--mg-yellow); stroke: var(--mg-ink); stroke-width: 2; }
-.home-page .price-chart .dot:hover { fill: var(--mg-pink-mid); }
-.home-page .price-summary { border-top: 1.5px solid var(--mg-ink); }
-.home-page .price-summary strong { font-family: var(--mg-display); font-size: 1.375rem; font-weight: 400; }
-.home-page .home-refresh:hover { color: var(--mg-red-deep); }
+.home-page .section-title::before { content: "\25B8"; color: var(--cb-accent); font: 500 0.9em/1 var(--cb-mono); }
+.home-page .panel-list li { border-bottom: 1px solid var(--cb-rule); }
+.home-page .panel-list .home-alert-link { color: var(--cb-ink); }
+.home-page .panel-list .home-alert-link:hover { color: var(--cb-ink); background: var(--cb-paper-2); }
+.home-page .panel-list .home-alert-link:active { background: var(--cb-paper-3); }
+.home-page .home-alert-arrow { color: var(--cb-accent); transition: transform 220ms var(--cb-ease); }
+.home-page .home-alert-link:hover .home-alert-arrow { transform: translateX(4px); }
+.home-page .price-form { gap: 8px; }
+.home-page .price-form input { background: var(--cb-paper-2); border: 1px solid var(--cb-rule-2); transition: border-color 220ms var(--cb-ease), background-color 220ms var(--cb-ease); }
+.home-page .price-form input:hover { border-color: var(--cb-accent); }
+.home-page .price-form input:focus { background: var(--cb-paper); border-color: var(--cb-accent); box-shadow: 0 0 0 3px var(--cb-accent-wash); }
+.home-page .price-status { font-family: var(--cb-display); font-size: 1rem; font-weight: 500; }
+.home-page .price-chart .grid { stroke: var(--cb-rule); stroke-dasharray: 2 4; }
+.home-page .price-chart .axis { fill: var(--cb-muted); font-family: var(--cb-mono); }
+.home-page .price-chart .line { stroke: var(--cb-accent); stroke-width: 2; }
+.home-page .price-chart .dot { fill: var(--cb-paper); stroke: var(--cb-accent); stroke-width: 2; }
+.home-page .price-chart .dot:hover { fill: var(--cb-accent); }
+.home-page .price-summary { border-top: 1px solid var(--cb-rule); }
+.home-page .price-summary span, .home-page .price-summary small { font-family: var(--cb-mono); font-size: 0.6875rem; }
+.home-page .price-summary strong { font-family: var(--cb-display); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; }
+.home-page .home-data-status { font-family: var(--cb-mono); }
+.home-page .home-refresh:hover { color: var(--cb-accent); }
 
-/* Original ink doodles for the main destinations, in the reference palette. */
+/* Destination doodles, recoloured into the cobalt glyph ramp. */
 .home-page .home-doodle {
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
   overflow: visible;
   fill: none;
-  stroke: var(--mg-ink);
-  stroke-width: 2.4;
+  stroke: var(--cb-ink-2);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 220ms var(--cb-ease);
 }
-.home-doodle .dp { fill: #fff; }
-.home-doodle .dy { fill: var(--mg-yellow); }
-.home-doodle .dt { fill: var(--mg-tan); }
-.home-doodle .dr { fill: var(--mg-pink-mid); }
-.home-doodle .dred { stroke: var(--mg-red); stroke-width: 3.2; }
-.home-doodle .dthick { stroke-width: 3.6; }
-.home-page .nav-link { padding-block: 6px; }
-.home-page .nav-link:hover .home-doodle { transform: rotate(-8deg) scale(1.08); }
-.home-page .home-planning .home-doodle { width: 30px; height: 30px; flex-basis: 30px; margin: -4px 0; }
-.home-page .home-planning:hover .home-doodle .dr { fill: var(--mg-yellow); }
+.home-page .nav-link:hover .home-doodle { transform: translateY(-1px); }
+.home-page .home-planning .home-doodle { width: 30px; height: 30px; flex-basis: 30px; margin: -4px 0; stroke: var(--cb-accent-ink); }
+.home-page .home-planning .home-doodle .dp { fill: var(--cb-accent); }
+.home-page .home-planning .home-doodle .dr { fill: var(--cb-accent-2); }
 
 @media (max-width: 899px) {
-  .home-page .sidebar { border-right: 0; border-bottom: 3px solid var(--mg-ink); }
+  .home-page .sidebar { border-right: 0; border-bottom: 1px solid var(--cb-rule); }
 }
 @media (max-width: 599px) {
   .home-page .hero-title { font-size: 2.125rem; }
-  .home-page .snoopy-status { right: 30%; padding: 9px 16px; font-size: 0.75rem; }
+  .home-page .snoopy-status { right: 30%; padding: 8px 14px; font-size: 0.75rem; }
   .home-page .greeting-wrap { align-items: flex-end; }
   .home-page .hero-title { padding-bottom: 12px; }
   .home-page .snoopy-search[data-companion] { width: 136px; }
-  .home-page .section-title { padding: 10px 18px; font-size: 1.125rem; }
+  .home-page .section-title { padding: 14px 18px; font-size: 1.0625rem; }
   .home-page .nav-link .home-doodle { width: 30px; height: 30px; flex-basis: 30px; }
   .home-page .home-planning > span { margin-right: auto; }
 }
@@ -488,29 +495,7 @@
   .home-page .hero-title { font-size: 1.875rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-page .home-doodle, .home-page .home-alert-arrow { transition: none; transform: none !important; }
-}
-
-/* Optional FORGE homepage view: a small ink-bordered button in the top-right corner. */
-.home-page .home-view-switch { display: flex; justify-content: flex-end; margin: -12px 0 8px; }
-.home-page .home-view-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 8px 14px;
-  color: var(--mg-ink);
-  background: #fff;
-  border: 2px solid var(--mg-ink);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.home-page .home-view-link .home-icon { width: 16px; height: 16px; flex-basis: 16px; }
-.home-page .home-view-link:hover { color: var(--mg-ink); background: var(--mg-tone), #fff4f6; }
-.home-page .home-view-link:active { background: var(--mg-pink); }
-@media (max-width: 599px) {
-  .home-page .home-view-switch { margin: -8px 0 4px; }
-  .home-page .home-view-link { min-height: 36px; padding: 6px 12px; font-size: 0.75rem; }
+  .home-page .home-doodle, .home-page .home-alert-arrow,
+  .home-page .home-search button, .home-page .price-form button,
+  .home-page .home-planning { transition: none; transform: none !important; }
 }

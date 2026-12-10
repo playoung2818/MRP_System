@@ -371,6 +371,19 @@ def test_csrf_and_tampered_token_do_not_call_writer(client):
         writer.assert_not_called()
 
 
+def test_lost_session_keeps_manual_entries_without_preview(client):
+    browser,_=client
+    browser.get('/purchase_orders/pod/'+POD)
+    data=manual_data('stale-token');data.update(serial_number='KEEP-SN-1\nKEEP-SN-2',quantity='2')
+    with patch.object(receiving,'apply_receipts') as writer,patch.object(receiving,'preview') as previewer:
+        response=browser.post('/purchase_orders/pod/'+POD,data=data)
+        writer.assert_not_called();previewer.assert_not_called()
+    assert response.status_code==400
+    assert 'session expired or was reset' in response.text
+    assert 'KEEP-SN-1' in response.text and 'KEEP-SN-2' in response.text
+    assert 'Receiving preview' not in response.text
+
+
 def test_expired_preview_does_not_call_writer(client):
     from itsdangerous import URLSafeTimedSerializer
     browser,_=client
