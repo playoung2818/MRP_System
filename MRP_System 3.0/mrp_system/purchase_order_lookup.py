@@ -12,6 +12,7 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy import text
 
 from mrp_system.runtime.db_config import get_engine
+from mrp_system.workspace_nav import workspace_nav
 
 purchase_orders = Blueprint("purchase_orders", __name__)
 PAGE_SIZE = 100
@@ -233,24 +234,25 @@ TEMPLATE = """
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Purchase Orders</title><link rel="icon" href="/static/robot.svg?v=1" type="image/svg+xml">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="{{ url_for('static', filename='workspace.css') }}?v=2" rel="stylesheet">
+<link href="/static/cobalt.css?v=2" rel="stylesheet">
+<link href="{{ url_for('static', filename='workspace.css') }}?v=4" rel="stylesheet">
 <style>
 .po-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
  .po-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.po-filter-toggle{border:1px solid #b6c4d6;border-radius:2px;background:#fff;color:#526479;padding:0 4px;line-height:20px;min-width:22px;font-size:12px}
-.po-filter-toggle.is-filtered{background:#246bc3;color:#fff;border-color:#246bc3}
-.po-filter-menu{position:fixed;z-index:2100;width:290px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;background:white;border:1px solid #bec9d6;border-radius:4px;box-shadow:0 8px 28px #24364c33;padding:6px 0;color:#253346;font-size:14px}
+.po-filter-toggle{border:1px solid var(--cb-rule-2);border-radius:4px;background:var(--cb-key-face);color:var(--cb-ink-2);padding:0 4px;line-height:20px;min-width:22px;font-size:12px}
+.po-filter-toggle.is-filtered{background:var(--cb-accent);color:var(--cb-accent-ink);border-color:var(--cb-accent-edge)}
+.po-filter-menu{position:fixed;z-index:2100;width:290px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;background:var(--cb-paper);border:1px solid var(--cb-rule-2);border-radius:6px;box-shadow:var(--cb-shadow-panel);padding:6px 0;color:var(--cb-ink);font-size:14px}
 .po-filter-menu[hidden]{display:none}
 .po-filter-menu [hidden]{display:none!important}
-.po-menu-title{font-size:12px;font-weight:650;padding:6px 12px;color:#65768a;margin:0}
-.po-menu-command{display:block;width:100%;text-align:left;border:0;background:white;padding:8px 12px;color:inherit;font-size:14px}
-.po-menu-command:hover,.po-menu-command:focus-visible{background:#edf4fd}
-.po-menu-command[aria-pressed="true"]{color:#246bc3;font-weight:650}
+.po-menu-title{font:500 11px/1.4 var(--cb-mono);letter-spacing:.04em;padding:6px 12px;color:var(--cb-muted);margin:0}
+.po-menu-command{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 12px;color:inherit;font-size:14px}
+.po-menu-command:hover,.po-menu-command:focus-visible{background:var(--cb-accent-wash)}
+.po-menu-command[aria-pressed="true"]{color:var(--cb-accent);font-weight:650}
 .po-menu-command:disabled{color:#99a3af;cursor:default}
-.po-menu-section{border-top:1px solid #e0e5eb;margin-top:5px;padding:10px 12px}
-.po-date-list{max-height:190px;overflow:auto;margin-top:8px;border:1px solid #e0e5eb;padding:5px}
+.po-menu-section{border-top:1px solid var(--cb-rule);margin-top:5px;padding:10px 12px}
+.po-date-list{max-height:190px;overflow:auto;margin-top:8px;border:1px solid var(--cb-rule);padding:5px}
 .po-date-list label,.po-select-all{display:flex;align-items:center;gap:8px;padding:4px;font-size:13px;cursor:pointer}
-.po-date-list input,.po-select-all input{accent-color:#246bc3;width:15px;height:15px}
+.po-date-list input,.po-select-all input{accent-color:var(--cb-accent);width:15px;height:15px}
 .po-menu-actions{display:flex;justify-content:flex-end;gap:8px;padding:0 12px 6px}
 .po-actions{grid-column:1/-1;display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 .po-actions label{display:block}.po-actions select{min-height:38px;font-size:14px}
@@ -261,9 +263,7 @@ TEMPLATE = """
 @media(max-width:540px){.po-filters{grid-template-columns:1fr}}
 </style></head><body class="workspace-page">
 <a class="workspace-skip" href="#workspace-content">Skip to content</a>
-<header class="workspace-nav"><div class="workspace-nav-inner">
-<a class="workspace-brand" href="/"><span class="workspace-brand-mark"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-robot" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></svg></span><span><strong>NEOUSYS</strong><small>MANUFACTURING WORKSPACE</small></span></a>
-<a class="workspace-home" href="/">Home</a></div></header>
+""" + workspace_nav("purchase_orders") + """
 <main class="workspace-main" id="workspace-content">
 <div class="workspace-breadcrumb"><a href="/">Workspace</a><span>/</span><span>Purchase Orders</span></div>
 <header class="workspace-header"><div><h1 class="workspace-title">Purchase orders</h1>

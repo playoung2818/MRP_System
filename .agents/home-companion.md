@@ -65,3 +65,20 @@ The user supplied an official Peanuts illustration as a color reference. Only it
 - v34: sidebar change (v33) reverted at user request; back to the v32 sidebar (white, 3px ink divider, hover screentone). Test assertion restored to #ffffff.
 - v35: per user request, Snoopy's balloon always reads "Ask me anything" (static; aria-hidden because the button's aria-label already names the search action). Removed the "Search with Snoopy" label and icon, the "z z Z" letters, the ワクワク sound effect, and their CSS. The JS no longer changes the balloon text; states only change his pose and the focus lines. Clicking Snoopy still opens the existing search popover. A test asserts the static text and the removed elements. Verified at 1440/375/320; tests unchanged (17 pass, the same 2 pre-existing failures).
 - v36: per user request, removed the focus lines (the halo) behind Snoopy. The "Ask me anything" balloon is now absolutely positioned at Snoopy's upper left: an ellipse rotated -5deg, with a curved inline-SVG tail (`.snoopy-tail`, white fill covering the balloon border, two ink curves) pointing at his head. `.snoopy-search` has 48px top padding to make room. On mobile (≤599px) the balloon sits closer (right: 30%) and the greeting aligns to the bottom so they don't collide (checked at 375 and 320). Tests/overflow unchanged (17 pass, the same 2 pre-existing failures).
+
+## v40: yellow accents to blue
+
+- User asked to replace the homepage yellow with blue. `--mg-yellow` (#fccc00) became `--mg-blue` (#4da3ff), `--mg-tan` became `--mg-blue-pale` (#a9cff5), and the Snoopy button active fill changed from #fff8d6 to #e3f0ff. This affects card title text, selection, chart dots, and doodle fills. Pink and red accents are unchanged.
+
+## v41: Cobalt theme (replaces Manga block)
+
+- User asked to try Hallmark Cobalt (https://www.usehallmark.com/themes/cobalt/). The Manga block at the end of `Webpage/static/home.css` was replaced with a Cobalt block (`--cb-*` tokens copied from the theme tokens.css): cool paper, graphite ink, one cobalt accent, hairline rules, keycap buttons with a bottom edge (Open planning and Search are primary/cobalt), cut corners with `corner-shape: bevel` and a rounded fallback, a mono glyph before card titles, and doodles recoloured into the cobalt glyph ramp. The v40 yellow-to-blue tokens are gone with the Manga block.
+- Fonts are self-hosted, not Google-linked: `FamiljenGrotesk-latin.woff2` and `IBMPlexSans-latin.woff2` (variable, latin subset) with OFL texts, plus the existing JetBrains Mono Medium. The Dela Gothic font that Manga referenced was never present in `static/fonts`.
+- The sidebar stays opaque white (test requirement). Colours use oklch, so very old browsers lose them.
+- Checked with headless Edge at 1440 and 520 px using a temporary Flask renderer with preview alerts. Desktop and narrow layouts are fine. Headless Edge cannot go below about 500 px, so 375 px was not checked.
+- Targeted tests (home companion, web UI assets, forge demo): 17 passed, 3 failed. The same 3 fail without this change: forge JetBrains OFL file missing, production_planning, and the obsolete main-class literal.
+
+## v42: FORGE demo deleted
+
+- User asked to delete the FORGE theme. Removed `Webpage/static/forge-demo.{html,css,js}`, `tests/test_forge_demo.py`, `.agents/forge-demo.md` and its index entry, the homepage "FORGE view" link in `INDEX_TPL`, and its `.home-view-*` CSS.
+- `JetBrainsMono-Regular.woff2` was only used by FORGE and is removed. `JetBrainsMono-Medium.woff2` stays because the Cobalt homepage uses it, and its OFL text (`JetBrainsMono-OFL.txt`, previously missing) has been added.

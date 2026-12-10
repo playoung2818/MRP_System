@@ -1,4 +1,13 @@
 # Webpage/ui.py
+import sys
+from pathlib import Path
+
+_MRP_DIR = Path(__file__).resolve().parents[1] / "MRP_System 3.0"
+if str(_MRP_DIR) not in sys.path:
+    sys.path.insert(0, str(_MRP_DIR))
+
+from mrp_system.workspace_nav import workspace_nav  # noqa: E402
+
 ERR_TPL = """
 <!doctype html>
 <html>
@@ -233,7 +242,8 @@ INDEX_TPL = """
       .topbar{ flex-direction:column; }
     }
   </style>
-  <link rel="stylesheet" href="/static/home.css?v=38">
+  <link rel="stylesheet" href="/static/cobalt.css?v=2">
+  <link rel="stylesheet" href="/static/home.css?v=43">
   <script src="/static/home-search.js?v=4" defer></script>
   <script src="/static/home-price.js?v=1" defer></script>
 </head>
@@ -253,7 +263,6 @@ INDEX_TPL = """
     </aside>
 
     <main id="home-content" class="main{% if so_num and rows %} home-order-view{% endif %}" tabindex="-1">
-      <div class="home-view-switch"><a class="home-view-link" href="/static/forge-demo.html"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 20.2 7.25v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 8.5l3.5 2v3l-3.5 2-3.5-2v-3z"/></svg>FORGE view</a></div>
       <div class="topbar">
         <div class="greeting-wrap">
           <div><h1 id="time-greeting" class="hero-title">Howdy</h1></div>
@@ -681,13 +690,12 @@ ITEM_INFO_TPL = """
     .suggest-item-row{ display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
     .photo-mark{ flex:0 0 auto; font-size:.72rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; border-radius:999px; padding:.12rem .45rem; }
   </style>
-  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}?v=2">
+  <link rel="stylesheet" href="/static/cobalt.css?v=2">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}?v=4">
 </head>
 <body class="workspace-page">
   <a class="workspace-skip" href="#workspace-content">Skip to content</a>
-  <nav class="workspace-nav" aria-label="Main navigation"><div class="workspace-nav-inner">
-    <a class="workspace-brand" href="/" aria-label="Neousys home"><span class="workspace-brand-mark"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-robot" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></svg></span><span><strong>NEOUSYS</strong><small>MANUFACTURING WORKSPACE</small></span></a>
-<a class="workspace-home" href="/">Home</a></div></nav>
+  """ + workspace_nav("item_info") + """
   <main id="workspace-content" class="workspace-main">
   <div class="workspace-breadcrumb"><a href="/">Workspace</a><span aria-hidden="true">/</span><span>Item Info</span></div>
   <header class="workspace-header"><div><h1 class="workspace-title">Item info</h1><p class="workspace-description">Find part details, vendor information, and product photos.</p></div>
@@ -1084,6 +1092,8 @@ QUOTE_TPL = """
     .metric .value{ font-size:1rem; font-weight:600; }
     .table-responsive{ max-height:70vh; overflow:auto; }
     .table thead th{ position:sticky; top:0; z-index:2; background:var(--hdr); }
+    .card-lite .table td:not(:last-child){ white-space:nowrap; }
+    .card-lite .table td:last-child{ min-width:280px; }
     .th-projected{ background:#dcfce7 !important; }
     .cell-projected-min{ background:#fed7aa !important; color:#7c2d12 !important; font-weight:700; }
     .cell-projected-overall-min{ background:#bbf7d0 !important; color:#14532d !important; font-weight:700; }
@@ -1159,13 +1169,12 @@ QUOTE_TPL = """
       .quote-search-action{ width:100%; }
     }
   </style>
-  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}?v=2">
+  <link rel="stylesheet" href="/static/cobalt.css?v=2">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}?v=4">
 </head>
 <body class="workspace-page">
   <a class="workspace-skip" href="#workspace-content">Skip to content</a>
-  <nav class="workspace-nav" aria-label="Main navigation"><div class="workspace-nav-inner">
-    <a class="workspace-brand" href="/" aria-label="Neousys home"><span class="workspace-brand-mark"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-robot" aria-hidden="true" focusable="false"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4" /><path d="M12 2v2" /><path d="M9 12v9" /><path d="M15 12v9" /><path d="M5 16l4 -2" /><path d="M15 14l4 2" /><path d="M9 18h6" /><path d="M10 8v.01" /><path d="M14 8v.01" /></svg></span><span><strong>NEOUSYS</strong><small>MRP WORKSPACE</small></span></a>
-<a class="workspace-home" href="/">Home</a></div></nav>
+  """ + workspace_nav("quotation_lookup") + """
   <main id="workspace-content" class="workspace-main">
   <div class="workspace-breadcrumb"><a href="/">Workspace</a><span aria-hidden="true">/</span><span>Quotations</span></div>
   <header class="workspace-header"><div><h1 class="workspace-title">Quotation lookup</h1><p class="workspace-description">Find a part, review its companions, and check upcoming movements.</p></div>

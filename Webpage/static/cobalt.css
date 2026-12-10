@@ -1,0 +1,68 @@
+/* Cobalt design tokens and fonts shared by the homepage (home.css) and the workspace sub pages
+   (workspace.css, planning.css). After Hallmark's Cobalt theme: https://www.usehallmark.com/themes/cobalt/ */
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("fonts/FamiljenGrotesk-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-latin.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+.home-page, .workspace-page, .planning-page {
+  --cb-paper: oklch(98.6% 0.005 250);
+  --cb-paper-2: oklch(96.2% 0.008 252);
+  --cb-paper-3: oklch(93% 0.011 252);
+  --cb-ink: oklch(21% 0.028 262);
+  --cb-ink-2: oklch(36% 0.022 260);
+  --cb-muted: oklch(50% 0.018 258);
+  --cb-rule: oklch(90% 0.009 252);
+  --cb-rule-2: oklch(83% 0.012 252);
+  --cb-accent: oklch(52% 0.19 258);
+  --cb-accent-hover: oklch(48% 0.19 259);
+  --cb-accent-2: oklch(76% 0.13 254);
+  --cb-accent-wash: oklch(95% 0.028 256);
+  --cb-accent-edge: oklch(39% 0.16 260);
+  --cb-accent-ink: oklch(98.6% 0.005 250);
+  --cb-glyph-1: oklch(89% 0.025 254);
+  --cb-glyph-2: oklch(81% 0.045 255);
+  --cb-key-face: oklch(99.4% 0.003 250);
+  --cb-key-edge: oklch(80% 0.016 254);
+  --cb-key-hi: oklch(100% 0 0 / 0.9);
+  --cb-key-drop: oklch(21% 0.028 262 / 0.28);
+  --cb-key-press: oklch(21% 0.028 262 / 0.14);
+  --cb-shadow-key: 0 3px 0 0 var(--cb-key-edge), 0 6px 8px -4px var(--cb-key-drop), inset 0 1px 0 var(--cb-key-hi);
+  --cb-shadow-key-hover: 0 4px 0 0 var(--cb-key-edge), 0 8px 10px -5px var(--cb-key-drop), inset 0 1px 0 var(--cb-key-hi);
+  --cb-shadow-key-press: 0 0 0 0 var(--cb-key-edge), 0 1px 2px -1px var(--cb-key-drop), inset 0 1px 2px var(--cb-key-press);
+  --cb-shadow-accent: 0 3px 0 0 var(--cb-accent-edge), 0 6px 8px -4px oklch(30% 0.12 260 / 0.45), inset 0 1px 0 oklch(100% 0 0 / 0.22);
+  --cb-shadow-accent-hover: 0 4px 0 0 var(--cb-accent-edge), 0 8px 10px -5px oklch(30% 0.12 260 / 0.45), inset 0 1px 0 oklch(100% 0 0 / 0.22);
+  --cb-shadow-accent-press: 0 0 0 0 var(--cb-accent-edge), 0 1px 2px -1px oklch(30% 0.12 260 / 0.45), inset 0 1px 3px oklch(21% 0.1 262 / 0.32);
+  --cb-shadow-card: 0 1px 2px oklch(21% 0.028 262 / 0.06);
+  --cb-shadow-panel: 0 1px 0 var(--cb-rule), 0 18px 32px -24px oklch(21% 0.028 262 / 0.28);
+  --cb-cut: 8px;
+  --cb-cut-l: 16px;
+  --cb-display: "Familjen Grotesk", system-ui, sans-serif;
+  --cb-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --cb-mono: "JetBrains Mono", ui-monospace, monospace;
+  --cb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Destination doodles (homepage sidebar and workspace nav), in the cobalt glyph ramp. */
+.home-doodle .dp { fill: var(--cb-key-face); }
+.home-doodle .dy { fill: var(--cb-accent-2); }
+.home-doodle .dt { fill: var(--cb-glyph-1); }
+.home-doodle .dr { fill: var(--cb-glyph-2); }
+.home-doodle .dred { stroke: var(--cb-accent); stroke-width: 3; }
+.home-doodle .dthick { stroke-width: 3.2; }

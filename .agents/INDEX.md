@@ -21,7 +21,7 @@ Project skill: [`frontend-design`](skills/frontend-design/SKILL.md), installed f
 
 - [Quotation ledger presentation](quotation-ledger.md): orange minimum Projected_OnHand within confirmed dates, pending-date exclusion, and regression coverage.
 
-- [FORGE terminal dashboard demo](forge-demo.md): standalone transparent-blue HUD homepage preview with real alerts, search, and price probe.
+- [Workspace sub pages in Cobalt](workspace-cobalt.md): sub pages and /planning in Cobalt; shared cobalt.css tokens, workspace_nav brand header, workspace.css rewrite, quote-ledger nowrap, reloader/CRLF/cache gotchas.
 
 - [Homepage Snoopy companion](home-companion.md): scoped live-homepage reactions, optional break interaction, reduced motion, timer lifecycle and validation.
 
