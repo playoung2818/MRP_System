@@ -2,7 +2,8 @@
 
 An MRP system that turns QuickBooks exports into a time-phased inventory ledger and provides metrics to support purchasing and production planning.
 
-<img width="1514" height="867" alt="image" src="https://github.com/user-attachments/assets/68a2301a-cedb-410f-86df-e8674b4ff940" />
+<img width="1799" height="949" alt="image" src="https://github.com/user-attachments/assets/23e1b2f2-b3a5-4598-b554-c1cabe73fe8a" />
+
 
 
 
