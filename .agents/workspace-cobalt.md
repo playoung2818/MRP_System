@@ -38,3 +38,10 @@ User asked to make the three sub pages (Quotation Lookup, Item Information, Purc
 - Mistake caught: `cobalt.css` tokens were scoped to `.home-page, .workspace-page`. Without `.planning-page`, every `var(--cb-*)` was invalid and the page rendered as unstyled serif. Fixed by adding `.planning-page` to the scope; cobalt.css is now v2 on every page that uses it. Any new page that uses Cobalt needs its body class added there.
 - Also: summary cards are `<a>` elements, so they need an explicit ink colour or `.planning-page a` turns the counts blue.
 - Checked with headless Edge (use `--virtual-time-budget`) at 1440px for both stages and at 520px. The material-review detail sits below the viewport-height table and could not be captured; it uses the same card, table, field and button classes. KPI page HTML confirmed free of the new stylesheets. Tests: 161 passed, 2 pre-existing failures.
+
+## SSD & Memory Status removed
+
+- User asked to delete the SSD & Memory Status module: no calculation and no display. Removed the `/quotation_lookup/peripheral_status` route, its workbook loader, cache and Excel fill-colour helpers, and the now-unused `openpyxl.load_workbook` import from `Webpage/server.py`. Also removed `PERIPHERAL_STATUS_TPL` and the quotation header button from `Webpage/ui.py`, and `PERIPHERAL_STATUS_FILE` from `mrp_system/runtime/paths.py`. That last one was a `max(glob)` that raised at import when no `Peripheral Status Update_*.xlsx` existed.
+- `tests/test_web_ui_assets.py` now expects 7 templates and asserts that `PERIPHERAL_STATUS_TPL` is absent.
+- The `Peripheral Status Update_*.xlsx` workbook files and the `PERIPHERAL_STATUS_WORKBOOK` env var are simply no longer read. No files were deleted.
+- Live: the route returns 404 and the quotation page returns 200 without the button. The remaining test failures (runtime_paths, mes_wip, shipping NRU-161, two web_ui_assets) are the same with or without this change.

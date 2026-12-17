@@ -5,6 +5,8 @@ human-facing root README.
 
 Project skill: [`frontend-design`](skills/frontend-design/SKILL.md), installed from `anthropics/skills` (`skills/frontend-design`) with its bundled Apache-2.0 license. Use Pi `/reload` after installation, then `/skill:frontend-design` to invoke explicitly. Studio remains the user-selected visual direction; adding this skill does not change the application. Repository-wide behavior rules remain in `AGENTS.md`.
 
+Project skill: [`simple-english`](skills/simple-english/SKILL.md), v3.0.1 from `AminBlg/SimpleEnglish` (`skills/simple-english`, commit 734fff7, MIT license bundled as LICENSE.txt). It writes plain English in the spirit of ASD-STE100 for docs and replies. The default "lite" level needs no scripts or network. Its "full" level runs `scripts/samples.py`, which downloads public sample text from the Internet Archive and GitHub. The repo's session hook and output style were not installed. Use Pi `/reload`, then `/skill:simple-english`.
+
 - [System implementation notes](system-notes.md): material/production planning,
   MRP/MES ownership, source presence, history/schema, normalization, PDF item
   ordering, POD site snapshots, and shipping expansion notes moved from README.
