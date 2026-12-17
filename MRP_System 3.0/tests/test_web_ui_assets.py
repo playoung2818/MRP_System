@@ -18,7 +18,8 @@ class WebUIAssetsTests(unittest.TestCase):
             for name, value in runpy.run_path(str(WEB_ROOT / "ui.py")).items()
             if name.endswith("_TPL")
         }
-        self.assertEqual(len(templates), 8)
+        self.assertEqual(len(templates), 7)
+        self.assertNotIn('PERIPHERAL_STATUS_TPL', templates)
         self.assertNotIn('INVENTORY_TPL', templates)
         for name, template in templates.items():
             with self.subTest(template=name):
@@ -34,7 +35,7 @@ class WebUIAssetsTests(unittest.TestCase):
         self.assertFalse(any(node.module in {"quote_ui", "peripheral_status_ui"} for node in imports))
         imported = {alias.name for node in imports if node.module == "ui" for alias in node.names}
         self.assertIn("QUOTE_TPL", imported)
-        self.assertIn("PERIPHERAL_STATUS_TPL", imported)
+        self.assertNotIn("PERIPHERAL_STATUS_TPL", imported)
         self.assertFalse((WEB_ROOT / "quote_ui.py").exists())
         self.assertFalse((WEB_ROOT / "peripheral_status_ui.py").exists())
 

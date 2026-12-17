@@ -7,7 +7,7 @@ BASE = ONEDRIVE / "Share NTA Warehouse" / "Daily Update"
 
 
 # Update Date in here
-DAILY_DATE = "12_14_2026"
+DAILY_DATE = "12_16_2026"
 
 SALES_ORDER_FILE = BASE / f"Open Sales Order_{DAILY_DATE}.CSV"
 WAREHOUSE_INV_FILE = BASE / f"WH01S_{DAILY_DATE}.CSV"
@@ -17,7 +17,4 @@ SHIPPING_SCHEDULE_FILE = max(
     BASE.glob("NTA_Shipping schedule_*.xlsx")
 )
 
-PERIPHERAL_STATUS_FILE = max(
-    BASE.glob("Peripheral Status Update_*.xlsx")
-)
 GOOGLE_SHEETS_CRED_PATH = os.getenv("GOOGLE_SHEETS_CRED_PATH")
