@@ -39,3 +39,6 @@ venv/
 
 # Daily ERP export runs (business data)
 /data/daily_update/
+
+# SO workflow report exports (business data)
+/reports/so_workflow_*.csv
