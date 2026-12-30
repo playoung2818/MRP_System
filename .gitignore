@@ -25,3 +25,17 @@ pycache/
 
 # Local Flask session signing key (port 5002)
 /Webpage/.flask_secret_key
+
+# Virtual environments
+.venv*/
+venv/
+
+# macOS
+.DS_Store
+
+# Env backups
+.env.*
+!.env.example
+
+# Daily ERP export runs (business data)
+/data/daily_update/

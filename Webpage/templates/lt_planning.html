@@ -23,6 +23,8 @@
   </nav>
   <div class="nav-section-label">REPORTS</div>
   <nav class="sidebar-nav" aria-label="Reports"><a href="/planning/kpi">SO Planning KPI</a></nav>
+  <div class="nav-section-label">DATA</div>
+  <nav class="sidebar-nav" aria-label="Data"><a href="/daily-update">Daily Update</a></nav>
 </aside>
 <main id="workspace">
   <header class="brand-header"><div><div class="page-eyebrow">PLANNING</div><h1 class="page-title">Planning</h1><p class="page-description">Review SOs and blockers → assign production → publish to MES.</p></div><a class="btn btn-outline-secondary" href="{{ url_for('lt_planning.workspace', reload=1, status=status or 'needs_material_review', so=request.args.get('so',''), q=request.args.get('q','')) }}">Reload MRP data</a></header>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ from mrp_system.ingest.io_ops import (
     write_to_db,
 )
 from mrp_system.ingest.sources import (
+    default_input_files,
     extract_inputs,
     fetch_pdf_orders_df_from_DB,
     validate_input_tables,
@@ -26,7 +28,6 @@ from mrp_system.ledger.ledger import build_ledger_from_events
 from mrp_system.normalize.mrp_normalize import refresh_pod_site
 from mrp_system.runtime.config import (
     DB_SCHEMA,
-    SHIPPING_SCHEDULE_FILE,
     TBL_INVENTORY,
     TBL_LEDGER,
     TBL_POD,
@@ -47,11 +48,11 @@ from mrp_system.transform.structured import build_structured_df
 from mrp_system.ingest.mes import fetch_mes_quantities
 from mrp_system.transform.shipment_reconciliation import partial_shipment_report
 
-configure_cli_logging()
-
 VIOLATION_REPORT_COLUMNS = ["Date", "Item", "Item_raw", "Projected_NAV", "Name", "QB Num"]
 VIOLATION_DIFF_KEY_COLUMNS = ["Date", "Item", "Item_raw", "QB Num"]
-REPORT_DIR = Path("reports")
+# Fixed location, so CLI runs and the web Daily Update page share one snapshot.
+REPORT_DIR = Path(__file__).resolve().parents[2] / "reports"
+DEFAULT_FILE_WATCHER = r"C:\Users\Admin\Desktop\File_Watcher\file_watcher.py"
 VIOLATION_SNAPSHOT_PATH = REPORT_DIR / ".last_violation_report.csv"
 
 
@@ -172,11 +173,15 @@ def _print_violation_diff(current: pd.DataFrame) -> None:
 
 
 def _refresh_pdf_orders() -> None:
-    watcher = Path(r"C:\Users\Admin\Desktop\File_Watcher\file_watcher.py")
+    watcher = Path(os.getenv("FILE_WATCHER_SCRIPT") or DEFAULT_FILE_WATCHER)
+    if not watcher.is_file():
+        logging.warning("PDF scan skipped: %s not found (set FILE_WATCHER_SCRIPT). "
+                        "PDF item order uses the current pdf_file_log.", watcher)
+        return
     logging.info("Refreshing PDF ordering data with %s --only-pdf", watcher)
     try:
         subprocess.run(
-            [sys.executable, str(watcher), "--only-pdf"],
+            [os.getenv("FILE_WATCHER_PYTHON") or sys.executable, str(watcher), "--only-pdf"],
             cwd=watcher.parent,
             check=True,
             capture_output=True,
@@ -190,9 +195,13 @@ def _refresh_pdf_orders() -> None:
     logging.info("PDF scan completed.")
 
 
-def main() -> None:
-    logging.info("Shipping schedule input: %s", SHIPPING_SCHEDULE_FILE)
-    so_raw, inv_raw, ship_raw, pod_raw = extract_inputs()
+def main(files: dict | None = None) -> None:
+    """Run the pipeline. ``files`` overrides input paths (see default_input_files)."""
+    files = {**default_input_files(), **(files or {})}
+    for label, key in (("Sales order", "sales_order"), ("Inventory", "inventory"),
+                       ("POD", "pod"), ("Shipping schedule", "shipping")):
+        logging.info("%s input: %s", label, files[key])
+    so_raw, inv_raw, ship_raw, pod_raw = extract_inputs(files)
     validate_input_tables(ship_raw, pod_raw)
 
     refresh_pod_site(pod_raw)
@@ -230,14 +239,15 @@ def main() -> None:
 
     # Unassigned LT orders are now a read-only web report over structured data.
 
-    write_to_db(inv, schema=DB_SCHEMA, table=TBL_INVENTORY)
-    write_to_db(so_full, schema=DB_SCHEMA, table=TBL_SALES_ORDER)
-    write_to_db(structured, schema=DB_SCHEMA, table=TBL_STRUCTURED)
-    write_to_db(pod, schema=DB_SCHEMA, table=TBL_POD)
-    write_to_db(ship, schema=DB_SCHEMA, table=TBL_Shipping)
-    write_to_db(ledger, schema=DB_SCHEMA, table=TBL_LEDGER)
+    # One transaction: readers keep seeing the previous data until all six tables are replaced.
     review_engine = get_engine()
     try:
+        with review_engine.begin() as conn:
+            for frame, table in ((inv, TBL_INVENTORY), (so_full, TBL_SALES_ORDER), (structured, TBL_STRUCTURED),
+                                 (pod, TBL_POD), (ship, TBL_Shipping), (ledger, TBL_LEDGER)):
+                write_to_db(frame, schema=DB_SCHEMA, table=table, conn=conn)
+                logging.info("Prepared %s: %s rows.", table, len(frame))
+        logging.info("Database tables replaced.")
         logging.info("Total %s SOs loaded.", stage_cli_orders(review_engine, final_sales_order))
     finally:
         review_engine.dispose()
@@ -259,6 +269,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    configure_cli_logging()
     logging.info("MRP pipeline online. Beginning data ingestion....")
     main()
     logging.info("Done.")

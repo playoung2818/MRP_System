@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Update · NTA MRP</title>
+  <link rel="icon" href="/static/robot.svg?v=1" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/lt-planning.css?v=14" rel="stylesheet"><link href="/static/cobalt.css?v=2" rel="stylesheet"><link href="/static/planning.css?v=2" rel="stylesheet"><link href="/static/daily-update.css?v=1" rel="stylesheet">
+  <script src="/static/daily-update.js?v=1" defer></script>
+</head>
+{% set running = run and run.state == 'running' %}
+{% set last_ok = runs|selectattr('state', 'equalto', 'success')|first %}
+<body class="planning-page daily-page">
+<a href="#workspace" class="skip-link">Skip to workspace</a>
+<aside class="app-sidebar">
+  <a class="sidebar-brand" href="/">NTA MRP<span>Production &amp; material planning</span></a>
+  <div class="nav-section-label">Planning</div>
+  <nav class="sidebar-nav" aria-label="Planning"><a href="/planning?status=needs_material_review">Needs Material Review</a><a href="/planning?status=needs_production_planning">Needs Production Planning</a><a href="/purchase_orders">Purchase Orders</a></nav>
+  <div class="nav-section-label">Reports</div>
+  <nav class="sidebar-nav" aria-label="Reports"><a href="/planning/kpi">SO Planning KPI</a></nav>
+  <div class="nav-section-label">Data</div>
+  <nav class="sidebar-nav" aria-label="Data"><a class="active" aria-current="page" href="/daily-update">Daily Update</a></nav>
+</aside>
+<main id="workspace">
+  <header class="brand-header"><div><h1 class="page-title">Daily Update</h1>
+    <p class="page-description">{% if last_ok %}Last import: <time datetime="{{ last_ok.finished or last_ok.started }}" data-age>{{ last_ok.finished or last_ok.started }}</time>{% else %}No successful import in the recent history.{% endif %}</p></div></header>
+
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+  {% if running %}
+  <section class="du-panel" id="progress" data-run="{{ run.id }}" aria-labelledby="progress-title">
+    <div class="du-panel-head"><h2 id="progress-title">Importing today's reports</h2><span id="run-state" role="status">Usually about a minute</span></div>
+    <ol class="du-steps">
+      <li data-step="read">Read the reports</li><li data-step="pdf">Scan order PDFs</li><li data-step="calc">Calculate shortages</li><li data-step="save">Save to the database</li>
+    </ol>
+    <p class="du-note">You can leave this page. The import keeps running.</p>
+  </section>
+  {% else %}
+  <form class="du-panel" id="upload-form" method="post" enctype="multipart/form-data" aria-labelledby="upload-title">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="du-panel-head"><h2 id="upload-title">Today's reports</h2><span>Drop all the files here at once, or paste them with Ctrl+V</span></div>
+    <div class="du-slots" data-shipping="{{ shipping_name or '' }}">
+      {% for key, title, hint in [('sales_order','Open sales orders','Open Sales Order_*.CSV'),('inventory','Inventory','WH01S_*.CSV'),('pod','Purchase orders','POD_*.CSV'),('shipping','HQ shipping schedule','NTA_Shipping schedule_*.xlsx')] %}
+      <div class="du-slot" data-kind="{{ key }}"><h3>{{ title }}</h3><p class="du-slot-date">Needed</p><p class="du-slot-file">{{ hint }}</p><button type="button" class="du-remove" hidden aria-label="Remove {{ title }} file">Remove</button></div>
+      {% endfor %}
+    </div>
+    <div class="du-actions">
+      <label class="btn btn-outline-secondary" for="file-input">Choose files</label>
+      <input id="file-input" class="visually-hidden" type="file" name="files" multiple accept=".csv,.CSV,.xlsx">
+      <button id="import-btn" class="btn btn-primary" type="submit" disabled>Import</button>
+      <p id="upload-message" role="status" aria-live="polite">Up to {{ max_mb }} MB in total.</p>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if run %}
+  <section class="du-result state-{{ run.state }}" id="result" data-state="{{ run.state }}" aria-labelledby="result-title">
+    {% if not running %}
+    <div class="du-result-head"><div>
+      <h2 id="result-title">{{ {'success': 'Import finished', 'failed': 'Import failed', 'interrupted': 'Import interrupted'}.get(run.state, run.state|capitalize) }}</h2>
+      <p><time datetime="{{ run.finished or run.started }}">{{ run.finished or run.started }}</time></p></div>
+      {% if run.state == 'success' %}<a class="btn btn-outline-secondary" href="/planning?status=needs_material_review">Go to Material Review</a>{% endif %}
+    </div>
+    {% if run.state == 'interrupted' %}<p class="du-lead">The server restarted during this import. Upload the files again.</p>{% endif %}
+    <div id="summary"></div>
+    {% else %}<h2 id="result-title" class="visually-hidden">Import log</h2>{% endif %}
+    <details class="du-log" {{ 'open' if run.state in ('failed', 'interrupted') }}><summary>Full log</summary>
+      <pre id="etl-output" tabindex="0">{{ run.output }}</pre></details>
+  </section>
+  {% endif %}
+
+  {% if runs %}
+  <section class="du-history" aria-labelledby="history-title">
+    <h2 id="history-title">Recent imports</h2>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>Started</th><th>Result</th><th>Files</th></tr></thead><tbody>
+      {% for r in runs %}<tr class="{{ 'selected' if run and r.id == run.id }}"><td class="nowrap"><a href="?run={{ r.id }}"><time datetime="{{ r.started }}">{{ r.started }}</time></a></td>
+        <td class="du-state-{{ r.state }}">{{ r.state|capitalize }}</td><td class="du-files">{{ r.files.values()|join(', ') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>

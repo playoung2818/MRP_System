@@ -44,6 +44,8 @@ ERP suites, since the UI/accounting/HR layers in those aren't relevant here:
   inventory-status picture — similar spirit to this repo's POD↔Shipping↔Ledger
   reconciliation work.
 
-## System design preferences
 
-<!-- dictated entries go here -->
+
+## MRP Purpose
+
+- The Planning module is designed for LT assignment. There're two constrain for planning: Material availability and Labor capacity. 

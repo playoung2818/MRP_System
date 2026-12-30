@@ -243,9 +243,10 @@ INDEX_TPL = """
     }
   </style>
   <link rel="stylesheet" href="/static/cobalt.css?v=2">
-  <link rel="stylesheet" href="/static/home.css?v=43">
+  <link rel="stylesheet" href="/static/home.css?v=47">
   <script src="/static/home-search.js?v=4" defer></script>
   <script src="/static/home-price.js?v=1" defer></script>
+  <script src="/static/home-daily.js?v=1" defer></script>
 </head>
 <body class="home-page">
   <a class="home-skip" href="#home-content">Skip to content</a>
@@ -266,6 +267,7 @@ INDEX_TPL = """
       <div class="topbar">
         <div class="greeting-wrap">
           <div><h1 id="time-greeting" class="hero-title">Howdy</h1></div>
+          <div class="home-figures">
           <div class="snoopy-search" data-companion data-state="idle">
             <p id="snoopy-status" class="snoopy-status" aria-hidden="true">Ask me anything<svg class="snoopy-tail" viewBox="0 0 34 30" focusable="false"><path class="tail-fill" d="M1 -7V0C5 12 15 22 32 28 23 18 19 9 17 -3V-7Z"/><path class="tail-line" d="M1 0C5 12 15 22 32 28M17 -3C19 9 23 18 32 28"/></svg></p>
             <button id="snoopy-search-toggle" class="snoopy-button" type="button" aria-expanded="false" aria-controls="snoopy-search-bubble" aria-label="Ask Snoopy: search orders, items, or customers">
@@ -283,8 +285,13 @@ INDEX_TPL = """
               </form>
             </section>
           </div>
+          <a id="home-daily" class="home-daily" href="/daily-update" aria-haspopup="dialog"><img src="/static/Woodstock.webp" alt="" width="26" height="28"><span>Daily Update</span></a>
+          </div>
         </div>
       </div>
+      <dialog id="daily-window" class="daily-window" aria-labelledby="daily-window-title">
+        <div class="daily-window-head"><img src="/static/Woodstock.webp" alt="" width="30" height="32"><h2 id="daily-window-title">Daily Update</h2><button id="daily-window-close" type="button" aria-label="Close Daily Update"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      </dialog>
 
       {% if not so_num and not customer_val %}
         <div class="home-section-heading">

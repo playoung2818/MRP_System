@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Update — NTA MRP</title>
+  <link rel="icon" href="/static/robot.svg?v=1" type="image/svg+xml">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/lt-planning.css?v=14" rel="stylesheet">
+  <style>
+    .drop-zone{border:2px dashed #9aa8b8;border-radius:10px;padding:28px;text-align:center;background:#f7f9fc;cursor:pointer}
+    .drop-zone.dragover{border-color:#2f6fde;background:#eef4ff}
+    .drop-zone input{display:none}
+    .file-list{list-style:none;padding:0;margin:12px 0 0}
+    .file-list li{padding:4px 0}
+    .file-ok{color:#1d7a3a}.file-bad{color:#b42318}.file-missing{color:#8a6100}
+    .etl-output{background:#111827;color:#e5e7eb;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:14px;border-radius:8px;max-height:70vh;overflow:auto;white-space:pre}
+    .run-state{font-weight:600}.state-running{color:#2f6fde}.state-success{color:#1d7a3a}.state-failed,.state-interrupted{color:#b42318}
+    .daily-card{background:#fff;border:1px solid #e3e8ef;border-radius:10px;padding:18px;margin-bottom:18px}
+    .runs-table td,.runs-table th{white-space:nowrap}
+  </style>
+</head>
+<body>
+<a href="#workspace" class="skip-link">Skip to workspace</a>
+<aside class="app-sidebar">
+  <a class="sidebar-brand" href="/">NTA MRP<span>Production & material planning</span></a>
+  <div class="nav-section-label">Data</div>
+  <nav class="sidebar-nav" aria-label="Data"><a class="active" aria-current="page" href="/daily-update">Daily Update</a></nav>
+  <div class="nav-section-label">Planning</div>
+  <nav class="sidebar-nav" aria-label="Planning"><a href="/planning">Planning</a><a href="/purchase_orders">Purchase Orders</a></nav>
+</aside>
+<main id="workspace">
+  <header class="brand-header"><div><h1 class="page-title">Daily Update</h1>
+    <p class="page-description">Upload today's QuickBooks reports. The server imports them and shows the result here.</p></div></header>
+
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="daily-card">
+    <form id="upload-form" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <label id="drop-zone" class="drop-zone" for="file-input">
+        <strong>Drop the files here, paste them (Ctrl+V), or click to choose.</strong><br>
+        <span class="text-muted">Open Sales Order_*.CSV, WH01S_*.CSV, POD_*.CSV, and when it changes, NTA_Shipping schedule_*.xlsx. Up to {{ max_mb }} MB.</span>
+        <input id="file-input" type="file" name="files" multiple accept=".csv,.CSV,.xlsx">
+      </label>
+      <ul id="file-list" class="file-list" aria-live="polite"></ul>
+      <p class="text-muted small mb-2">Shipping schedule on the server: {{ shipping_name or 'none yet (required for the first import)' }}</p>
+      <button id="import-btn" class="btn btn-primary" type="submit" disabled
+        {% if run and run.state == 'running' %}data-busy="1"{% endif %}>Import</button>
+      {% if run and run.state == 'running' %}<span class="ms-2 text-muted">An import is running.</span>{% endif %}
+    </form>
+  </section>
+
+  {% if run %}
+  <section class="daily-card">
+    <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+      <h2 class="h5 mb-1">Import {{ run.id }}</h2>
+      <span id="run-state" class="run-state state-{{ run.state }}">{{ run.state|capitalize }}</span>
+    </div>
+    <p class="small text-muted mb-2">Started {{ run.started }}{% if run.finished %} · finished {{ run.finished }}{% endif %} ·
+      {% for key, name in run.files.items() %}{{ name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    <pre id="etl-output" class="etl-output" tabindex="0">{{ run.output }}</pre>
+  </section>
+  {% endif %}
+
+  {% if runs %}
+  <section class="daily-card">
+    <h2 class="h6">Recent imports</h2>
+    <div class="table-responsive"><table class="table table-sm runs-table mb-0">
+      <thead><tr><th>Import</th><th>Result</th><th>Started</th><th>Files</th></tr></thead><tbody>
+      {% for r in runs %}<tr><td><a href="?run={{ r.id }}">{{ r.id }}</a></td>
+        <td class="state-{{ r.state }}">{{ r.state|capitalize }}</td><td>{{ r.started }}</td>
+        <td>{{ r.files.values()|join(', ') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </section>
+  {% endif %}
+</main>
+<script>
+(() => {
+  const patterns = [
+    ['sales_order', /^open sales order.*\.csv$/i, 'Open Sales Order CSV', true],
+    ['inventory', /^wh01s.*\.csv$/i, 'Inventory CSV (WH01S)', true],
+    ['pod', /^pod.*\.csv$/i, 'Open purchase orders CSV (POD)', true],
+    ['shipping', /^nta_shipping schedule.*\.xlsx$/i, 'HQ shipping schedule', false],
+  ];
+  const input = document.getElementById('file-input');
+  const zone = document.getElementById('drop-zone');
+  const list = document.getElementById('file-list');
+  const button = document.getElementById('import-btn');
+  const busy = button.dataset.busy === '1';
+  const hasShipping = {{ 'true' if shipping_name else 'false' }};
+  let chosen = new DataTransfer();
+
+  function render() {
+    list.innerHTML = '';
+    const kinds = {};
+    let bad = false;
+    for (const file of chosen.files) {
+      const match = patterns.find(p => p[1].test(file.name));
+      const li = document.createElement('li');
+      if (!match) { li.className = 'file-bad'; li.textContent = '✗ ' + file.name + ' (not a Daily Update file)'; bad = true; }
+      else if (kinds[match[0]]) { li.className = 'file-bad'; li.textContent = '✗ ' + file.name + ' (second ' + match[2] + ')'; bad = true; }
+      else { kinds[match[0]] = true; li.className = 'file-ok'; li.textContent = '✓ ' + match[2] + ': ' + file.name; }
+      list.appendChild(li);
+    }
+    let missing = false;
+    for (const [key, , label, required] of patterns) {
+      if (kinds[key] || (!required && hasShipping)) continue;
+      const li = document.createElement('li');
+      li.className = 'file-missing';
+      li.textContent = '… missing: ' + label;
+      list.appendChild(li);
+      missing = true;
+    }
+    input.files = chosen.files;
+    button.disabled = busy || bad || missing;
+  }
+  function add(files) {
+    for (const file of files) chosen.items.add(file);
+    render();
+  }
+  input.addEventListener('change', () => { chosen = new DataTransfer(); add(input.files); });
+  ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.remove('dragover'); }));
+  zone.addEventListener('drop', e => add(e.dataTransfer.files));
+  document.addEventListener('paste', e => { if (e.clipboardData && e.clipboardData.files.length) { e.preventDefault(); add(e.clipboardData.files); } });
+  document.getElementById('upload-form').addEventListener('submit', () => { button.disabled = true; button.textContent = 'Uploading…'; });
+  render();
+
+  {% if run and run.state == 'running' %}
+  const output = document.getElementById('etl-output');
+  const state = document.getElementById('run-state');
+  const poll = async () => {
+    try {
+      const response = await fetch('/daily-update/status/{{ run.id }}', {cache: 'no-store'});
+      if (response.ok) {
+        const data = await response.json();
+        const atBottom = output.scrollTop + output.clientHeight >= output.scrollHeight - 20;
+        output.textContent = data.output;
+        if (atBottom) output.scrollTop = output.scrollHeight;
+        if (data.state !== 'running') { location.href = '?run={{ run.id }}'; return; }
+      }
+    } catch (err) { state.textContent = 'Running (connection lost, retrying)'; }
+    setTimeout(poll, 2000);
+  };
+  setTimeout(poll, 1500);
+  {% endif %}
+})();
+</script>
+</body>
+</html>

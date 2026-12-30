@@ -4,6 +4,70 @@ Record agent decisions, implementation context, validation, and unresolved work
 here (or in focused notes linked from INDEX.md), not in the human-facing README.
 Do not treat test results below as a current production audit.
 
+## Woodstock moved beside Snoopy
+
+- User asked for Woodstock in the right corner, blended in like Snoopy. `#home-daily` and the dialog moved to the
+  topbar (`.home-figures`, home.css v46): no frame at rest, Snoopy's wash on hover. Also shown on order views now.
+- Woodstock is 28px tall (home.css v47): user wants him about 40% of Snoopy by head width, as in the comics.
+- Do not put a transform or opacity on `.home-daily`: it isolates the multiply blend and the white box returns.
+- At 599px and below the greeting takes its own line and Snoopy's balloon uses px offsets from the topbar.
+
+## Daily Update as a small homepage window
+
+- User asked for no sidebar and a small window on the homepage. Woodstock now opens a `<dialog>` holding
+  `/daily-update` in an iframe (`static/home-daily.js`, home.css v45). The same page still works on its own.
+- `html.in-window` hides the page title. The frame posts its height, Escape, and "imported" to the homepage;
+  closing after an import reloads the homepage so its data is current.
+- One column: four file rows, one result sentence, new shortages; everything else is folded.
+  This replaces the four-slot, full-page layout described below.
+- Checked end to end in Chrome with a fake ETL. Full-page version: `.agents/backups/*.full-page-2026-12-29`.
+
+## Homepage Daily Update button
+
+- User asked for `static/Woodstock.webp` as a homepage button to `/daily-update`. Added `.home-daily` beside
+  Open planning in `INDEX_TPL` (home.css v44), not in the sidebar: tests require exactly three modules there.
+- The image has an opaque white background; `mix-blend-mode: multiply` on a near-white key hides it.
+- The live site runs under gunicorn, which caches templates and ui.py: send HUP to the master to show changes.
+- Previous files: `.agents/backups/ui.2026-12-29.py`, `.agents/backups/home.2026-12-29.css`.
+
+## Daily Update page redesign (frontend only)
+
+- User scoped this to frontend design. No change to `daily_update.py`, the ETL, matching or the database.
+- `templates/daily_update.html` rewritten in Cobalt (`body.planning-page.daily-page`), with new
+  `static/daily-update.css` and `static/daily-update.js`. Previous template:
+  `.agents/backups/daily_update.2026-12-29.html` (the repo root is not a git repository).
+- Four file slots show the date in each filename. A second file of the same kind replaces the first; unknown
+  files are left out with a message. Different QuickBooks dates give a warning, not a block.
+- The JS reads the shortage tables back out of the ETL's printed log. If the headings or columns printed by
+  `cli/etl.py` change, update `summarize()`; if the overview table is missing, the full log opens instead.
+- User decisions: keep one-by-one review, manual blocker entry and the two planning steps.
+- Open, not implemented: HQ inbound parts come from schedule descriptions, and 30 of 358 POD+item pairs did not
+  match QuickBooks on the 12-23 files. Proposal: QuickBooks POD for item/qty, HQ schedule for dates only.
+
+## Daily Update web import (replaces running the ETL CLI by hand)
+
+- Planning sidebars (`lt_planning.html`, `planning_kpi.html`) now have a Data
+  section linking to `/daily-update` (it was only reachable by URL / its own page).
+- New page `/daily-update` (`Webpage/daily_update.py`, `templates/daily_update.html`).
+  Users drop, paste or choose `Open Sales Order_*.CSV`, `WH01S_*.CSV`, `POD_*.CSV`
+  and optionally `NTA_Shipping schedule_*.xlsx`. The last shipping schedule is kept
+  in `data/daily_update/shipping/` and reused. One run at a time, in a background
+  thread; the page polls `/daily-update/status/<id>` and shows CLI prints and logs.
+  Runs (inputs, `output.txt`, `status.json`) are kept in `data/daily_update/runs/`
+  (90 newest). On success the site reloads its cached tables. No new DB tables.
+- `etl.main(files=None)` and `extract_inputs(files=None)` accept explicit paths; the
+  CLI still uses `runtime/paths.py`. The six table replacements now run in ONE
+  transaction (`write_to_db(..., conn=)` with savepoints). Verified on PostgreSQL
+  that pandas `to_sql` inside the caller's transaction rolls back.
+- `configure_cli_logging()` moved under `__main__` so importing ETL in the web app
+  does not touch root logging. `REPORT_DIR` is absolute (package `reports/`).
+- `_refresh_pdf_orders` reads `FILE_WATCHER_SCRIPT` (default: old Windows path) and
+  skips with a warning when the script is missing (Linux until File_Watcher moves).
+- Not linked from the homepage sidebar: tests require exactly three modules there.
+- Validation: `tests/test_daily_update_web.py` (fake ETL, 7 passed),
+  `tests/test_etl_pdf_refresh.py` updated (3 passed). Full suite: 7 failures + 1
+  collection error, all pre-existing. No real ETL run yet: no CSV inputs on the server.
+
 ## Production planning creation-date sort
 
 - Needs Production Planning now sorts by displayed SO Created Date ascending

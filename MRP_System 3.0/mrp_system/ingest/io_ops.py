@@ -41,7 +41,12 @@ def read_table_if_exists(schema: str, table: str) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-def write_to_db(df: pd.DataFrame, schema: str, table: str):
+def write_to_db(df: pd.DataFrame, schema: str, table: str, conn=None):
+    """Replace ``schema.table`` with ``df``.
+
+    With ``conn`` (a connection inside an open transaction) nothing is committed
+    here, so the caller can replace several tables all-or-nothing.
+    """
     if df is None:
         return
     out = df.copy()
@@ -51,6 +56,9 @@ def write_to_db(df: pd.DataFrame, schema: str, table: str):
                 lambda v: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list, tuple, set)) else v
             )
     out = out.where(pd.notna(out), None)
+    if conn is not None:
+        _write_in_transaction(out, schema, table, conn)
+        return
     eng = engine()
     try:
         with eng.begin() as conn:
@@ -63,6 +71,19 @@ def write_to_db(df: pd.DataFrame, schema: str, table: str):
         msg = str(exc)
         if ("sqlalche.me/e/20/e3q8" in msg) or ("bind parameter" in msg.lower()):
             out.to_sql(table, eng, schema=schema, if_exists="replace", index=False, method=None, chunksize=500)
+        else:
+            raise
+
+
+def _write_in_transaction(out: pd.DataFrame, schema: str, table: str, conn) -> None:
+    try:
+        with conn.begin_nested():  # savepoint: a failed attempt must not abort the outer transaction
+            out.to_sql(table, conn, schema=schema, if_exists="replace", index=False, method="multi", chunksize=2000)
+    except Exception as exc:
+        msg = str(exc)
+        if ("sqlalche.me/e/20/e3q8" in msg) or ("bind parameter" in msg.lower()):
+            with conn.begin_nested():
+                out.to_sql(table, conn, schema=schema, if_exists="replace", index=False, method=None, chunksize=500)
         else:
             raise
 

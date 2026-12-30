@@ -12,15 +12,23 @@ from mrp_system.normalize.inventory_rows import exclude_inventory_summary_rows
 from ._helpers import read_excel_safe
 
 
-def extract_inputs():
+def default_input_files() -> dict:
+    """The CLI's configured Daily Update files (runtime/paths.py)."""
+    return {"sales_order": SALES_ORDER_FILE, "inventory": WAREHOUSE_INV_FILE,
+            "shipping": SHIPPING_SCHEDULE_FILE, "pod": POD_FILE}
+
+
+def extract_inputs(files: dict | None = None):
+    """Read the four inputs. ``files`` overrides paths (keys as in default_input_files)."""
+    files = {**default_input_files(), **(files or {})}
     df_sales_order = pd.read_csv(
-        str(SALES_ORDER_FILE), encoding="ISO-8859-1", engine="python", dtype={"P. O. #": "string"}
+        str(files["sales_order"]), encoding="ISO-8859-1", engine="python", dtype={"P. O. #": "string"}
     )
     inventory_df = exclude_inventory_summary_rows(
-        pd.read_csv(str(WAREHOUSE_INV_FILE), encoding="cp1252")
+        pd.read_csv(str(files["inventory"]), encoding="cp1252")
     )
-    df_shipping_schedule = read_excel_safe(SHIPPING_SCHEDULE_FILE)
-    df_pod = pd.read_csv(str(POD_FILE), encoding="ISO-8859-1", engine="python")
+    df_shipping_schedule = read_excel_safe(files["shipping"])
+    df_pod = pd.read_csv(str(files["pod"]), encoding="ISO-8859-1", engine="python")
     return df_sales_order, inventory_df, df_shipping_schedule, df_pod
 
 
@@ -62,6 +70,7 @@ def fetch_pdf_orders_df_from_DB() -> pd.DataFrame:
 
 
 __all__ = [
+    "default_input_files",
     "extract_inputs",
     "fetch_pdf_orders_df_from_DB",
     "read_excel_safe",

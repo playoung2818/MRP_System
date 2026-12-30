@@ -19,6 +19,7 @@ from item_cost_history import item_history, suggest_items
 
 from unassigned_so import COLUMNS as UNASSIGNED_COLUMNS, NUMERIC_COLUMNS as UNASSIGNED_NUMERIC_COLUMNS, unassigned_orders, report_rows
 from lt_planning import create_lt_planning
+from daily_update import create_daily_update
 from so_review import create_so_review
 
 from ui import (
@@ -1146,6 +1147,15 @@ def _lt_planning_source(force=False):
 
 app.register_blueprint(create_lt_planning(engine, _lt_planning_source))
 app.register_blueprint(create_planning_kpi(engine))
+
+
+def _reload_after_daily_update():
+    _load_from_db(force=True)
+    if _LAST_LOAD_ERR:
+        raise RuntimeError(_LAST_LOAD_ERR)
+
+
+app.register_blueprint(create_daily_update(_reload_after_daily_update))
 
 # initial load
 _load_from_db(force=True)
